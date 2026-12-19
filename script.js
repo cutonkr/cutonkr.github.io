@@ -448,7 +448,13 @@ function openProfile(kind, id) {
 }
 function refreshAll() {
   rebuild();
-  redraw.creators(); redraw.editors(); renderHome(); renderNav(); renderSide(); renderReqs(); renderAdmin(); renderSide();
+  redraw.creators(); redraw.editors(); renderHome(); renderNav(); renderSide();
+// 폰에서는 검색창 안내 문구를 짧게
+{
+  const qIn = document.querySelector("#home-search [name=q]"), longPh = qIn.placeholder, mq = matchMedia("(max-width:760px)");
+  const setPh = () => { qIn.placeholder = mq.matches ? "검색 (예: 롤, 쇼츠)" : longPh; };
+  setPh(); mq.addEventListener?.("change", setPh);
+} renderReqs(); renderAdmin(); renderSide();
   if (cur && !profile.hidden && !editing) showProfile();
 }
 

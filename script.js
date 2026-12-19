@@ -2,6 +2,13 @@
 // 예시 프로필은 사이트가 비어 보이지 않도록 넣어 둔 것이고, 실제 회원이 가입하면 앞쪽에 나옵니다.
 const PLATFORMS = ["치지직", "SOOP", "트위치", "유튜브", "기타"];
 const PLATFORM_URL = { "치지직": "https://chzzk.naver.com/", "SOOP": "https://www.sooplive.co.kr/", "트위치": "https://www.twitch.tv/", "유튜브": "https://www.youtube.com/", "기타": "" };
+// 주소가 플랫폼 첫 화면(기본값)인지 = 아직 내 채널 주소를 안 넣은 상태
+const isDefaultUrl = u => !u || Object.values(PLATFORM_URL).filter(Boolean).includes(u);
+// 채널 주소로 어느 플랫폼인지 알아내기
+const platformOfUrl = u => /chzzk\.naver\.com/i.test(u) ? "치지직" : /(sooplive|afreecatv)\./i.test(u) ? "SOOP"
+  : /(youtube\.com|youtu\.be)/i.test(u) ? "유튜브" : /twitch\.tv/i.test(u) ? "트위치" : "";
+// 화면에 보여 줄 채널 링크: 내 채널 주소가 없으면 지금 고른 플랫폼 첫 화면으로
+const chanUrl = p => isDefaultUrl(p.url) ? (PLATFORM_URL[p.platform] || "") : p.url;
 const SAMPLE_CREATORS = [
   { name: "별빛온", platform: "치지직", cat: "게임", game: "리그 오브 레전드", viewers: 850, regular: true, need: ["하이라이트", "쇼츠"],
     url: "https://chzzk.naver.com/", one: "매일 저녁 롤 솔랭 방송",
@@ -155,7 +162,7 @@ const creatorCard = c => `
       <h3>${platBadge(c.platform)}<button class="name" data-open-btn>${esc(c.name)}</button>${marks("creator", c)}${c.regular ? ' <span class="badge">정기 편집자 구함</span>' : ""}</h3>
       <p>${esc(c.cat)} · ${esc(c.game || "방송 미정")} · 평균 시청자 ${(c.viewers || 0).toLocaleString()}명</p>
       ${tagHtml(c.need)}
-      ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.platform)} 채널 보기</a>` : ""}
+      ${chanUrl(c) ? `<a href="${esc(chanUrl(c))}" target="_blank" rel="noopener">${esc(c.platform)} 채널 보기</a>` : ""}
     </div>
     ${isMine("creator", c.id) ? "" : `<button class="ghost" data-contact="creator" data-id="${esc(c.id)}">제안 보내기</button>`}
   </article>`;
@@ -242,7 +249,7 @@ function showProfile() {
         <h2>${isC ? platBadge(p.platform) : ""}${esc(p.name)}${marks(kind, p)}${p.regular ? ` <span class="badge">${isC ? "정기 편집자 구함" : "정기 의뢰 가능"}</span>` : ""}</h2>
         <p class="one">${esc(p.one || "")}</p>
         <div class="pf-actions">
-          ${isC && p.url ? `<a class="ghost" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.platform)} 채널 보기</a>` : ""}
+          ${isC && chanUrl(p) ? `<a class="ghost" href="${esc(chanUrl(p))}" target="_blank" rel="noopener">${esc(p.platform)} 채널 보기</a>` : ""}
           ${mine
             ? `<button class="cta" data-edit>프로필 수정</button><button class="ghost" data-copy-link>프로필 링크 복사</button>`
             : `<button class="cta" data-contact="${kind}" data-id="${esc(p.id)}">${isC ? "제안 보내기" : "의뢰 문의"}</button>${p.sample ? "" : `<button class="danger-btn" data-report="profile" data-id="${esc(p.id)}" data-name="${esc(p.name)}">신고</button>`}`}
@@ -299,7 +306,7 @@ function editProfile() {
                <label>주로 하는 방송 <span class="hint">게임 이름 등</span><input name="game" value="${esc(p.game)}" placeholder="예: 리그 오브 레전드"></label>
                <label>평균 시청자 수<input name="viewers" type="number" min="0" value="${p.viewers || 0}"></label>
                <label>원하는 작업 <span class="hint">쉼표(,)로 구분</span><input name="need" value="${esc((p.need || []).join(", "))}" placeholder="예: 하이라이트, 쇼츠, 썸네일"></label>
-               <label>방송 채널 주소<input name="url" type="url" value="${esc(p.url)}" placeholder="내 방송 채널 주소"></label>
+               <label>방송 채널 주소 <span class="hint">내 채널 페이지 주소를 그대로 붙여넣어 주세요</span><input name="url" type="url" value="${esc(isDefaultUrl(p.url) ? "" : p.url)}" placeholder="예: https://www.youtube.com/@내채널"></label>
                <label>방송 시간<input name="schedule" value="${esc(p.schedule)}" placeholder="예: 매일 오후 8시~새벽 1시"></label>`
             : `<label>편집 분야<select name="type">${opts(TYPES, p.type)}</select></label>
                <label>작업 카테고리 <span class="hint">쉼표(,)로 구분</span><input name="cats" value="${esc((p.cats || []).join(", "))}" placeholder="예: 게임, 토크"></label>
@@ -353,9 +360,14 @@ function editProfile() {
         .filter(v => v.title || v.url)
     };
     if (isC) Object.assign(data, { platform: f.platform.value, cat: f.cat.value, game: f.game.value.trim(), viewers: Number(f.viewers.value) || 0, need: split(f.need.value, ","),
-      url: f.url.value.trim() || PLATFORM_URL[f.platform.value] || "", schedule: f.schedule.value.trim() });
+      url: (f.url.value.trim() && !isDefaultUrl(f.url.value.trim())) ? f.url.value.trim() : (PLATFORM_URL[f.platform.value] || ""), schedule: f.schedule.value.trim() });
     else Object.assign(data, { type: f.type.value, cats: split(f.cats.value, ","), note: f.one.value.trim(),
       price: Number(f.price.value) || 0, days: f.days.value.trim(), tools: f.tools.value.trim() });
+    if (isC) {
+      const u = f.url.value.trim(), up = platformOfUrl(u);
+      if (u && !/^https?:\/\//i.test(u)) { msg.className = "bad"; msg.textContent = "채널 주소는 https:// 로 시작해야 해요."; f.url.classList.add("err"); return; }
+      if (up && up !== f.platform.value) { msg.className = "bad"; msg.textContent = `채널 주소는 ${up} 주소인데 방송 플랫폼은 ${f.platform.value}(으)로 되어 있어요. 둘 중 하나를 맞춰 주세요.`; f.platform.classList.add("err"); return; }
+    }
     const bad = findBadWord(Object.entries(data).filter(([k]) => k !== "photo" && k !== "url").map(([, v]) => v), data.videos.map(v => v.title));
     if (bad) { msg.className = "bad"; msg.textContent = badMsg(bad); return; }
     const btn = form.querySelector("[type=submit]");
@@ -702,7 +714,7 @@ function verifyHtml(p) {
 }
 async function requestVerify() {
   const p = dbProfiles[user.uid], vm = document.getElementById("verify-msg");
-  if (!p.url || Object.values(PLATFORM_URL).includes(p.url)) { vm.className = "bad"; vm.textContent = "먼저 프로필에 내 방송 채널 주소를 저장해 주세요."; return; }
+  if (isDefaultUrl(p.url)) { vm.className = "bad"; vm.textContent = "먼저 프로필에 내 방송 채널 주소를 저장해 주세요."; return; }
   try {
     await fb.setDoc(fb.doc(fb.db, "verifyRequests", user.uid), { uid: user.uid, name: p.name, platform: p.platform, url: p.url, code: verifyCode(user.uid), createdAt: fb.serverTimestamp() });
     verifyPending = true;
@@ -1005,7 +1017,7 @@ function prefillRequest() {
   if (!p || p.kind !== "creator") return;
   const f = form.elements;
   if (!f.name.value) f.name.value = p.name || "";
-  if (!f.url.value && p.url && !Object.values(PLATFORM_URL).includes(p.url)) f.url.value = p.url;
+  if (!f.url.value && !isDefaultUrl(p.url)) f.url.value = p.url;
   if (!f.platform.value) f.platform.value = p.platform || "";
   if (!f.cat.value) f.cat.value = CATS.includes(p.cat) ? p.cat : "";
 }

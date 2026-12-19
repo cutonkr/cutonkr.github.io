@@ -18,24 +18,30 @@
 </head>
 <body>
 <header class="top">
-  <button class="brand" data-go="home" aria-label="CUT:ON 홈"><span class="b-cut">CUT</span><span class="b-colon">:</span><span class="b-on">ON</span></button>
-  <form class="top-search" id="home-search" role="search">
-    <select name="where" aria-label="찾을 대상"><option value="editors">편집자</option><option value="creators">크리에이터</option></select>
-    <input type="search" name="q" placeholder="롤, 쇼츠, 썸네일, SOOP…" aria-label="검색어">
-    <button type="submit" aria-label="검색">검색</button>
-  </form>
-  <nav>
-    <button data-go="editors">편집자 찾기</button>
-    <button data-go="creators">크리에이터 찾기</button>
-    <button data-go="reqs">의뢰 찾기</button>
-    <button class="cta" data-go="request">의뢰 등록</button>
-    <span id="auth-nav"></span>
-  </nav>
+  <div class="top-in">
+    <div class="top-row">
+      <button class="brand" data-go="home" aria-label="CUT:ON 홈"><span class="b-cut">CUT</span><span class="b-colon">:</span><span class="b-on">ON</span></button>
+      <form class="top-search" id="home-search" role="search">
+        <select name="where" aria-label="찾을 대상"><option value="editors">편집자</option><option value="creators">크리에이터</option></select>
+        <input type="search" name="q" placeholder="게임 이름, 편집 종류, 플랫폼으로 검색 (예: 롤, 쇼츠, SOOP)" aria-label="검색어">
+        <button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      </form>
+      <div class="top-auth" id="auth-nav"></div>
+    </div>
+    <nav class="top-menu" aria-label="주 메뉴">
+      <button data-go="editors">편집자 찾기</button>
+      <button data-go="creators">크리에이터 찾기</button>
+      <button data-go="reqs">의뢰 찾기</button>
+      <button data-go="request">의뢰 등록</button>
+      <button data-go="help">고객센터</button>
+    </nav>
+  </div>
 </header>
 
 <main>
   <p id="db-banner" class="db-banner" role="status" hidden></p>
   <section id="home" class="view">
+    <div class="home-top">
     <div class="hero">
       <p class="hero-plats" id="hero-plats"></p>
       <h1>방송은 스트리머가,<br>편집은 맞는 편집자가</h1>
@@ -44,6 +50,8 @@
         <button class="cta" data-go="editors">편집자 찾기 (스트리머용)</button>
         <button class="ghost" data-go="creators">크리에이터 찾기 (편집자용)</button>
       </div>
+    </div>
+    <aside class="side-panel" id="side-panel" aria-label="내 정보"></aside>
     </div>
 
 
@@ -237,7 +245,7 @@
         <button class="cta" type="submit">문의 보내기</button>
         <p id="ask-msg" role="status"></p>
       </form>
-      <p class="help-note">로그인이 안 되는 등 문의를 남길 수 없다면 <mark class="fill">[jinsh6585@naver.com]</mark>로 보내 주세요. 답변까지 최대 10일이 걸릴 수 있어요.</p>
+      <p class="help-note">로그인이 안 되는 등 문의를 남길 수 없다면 <mark class="fill">[연락용 이메일]</mark>로 보내 주세요. 답변까지 최대 10일이 걸릴 수 있어요.</p>
     </section>
 
     <section class="help-sec" id="my-asks">
@@ -420,7 +428,7 @@
     <table>
       <tbody>
         <tr><th>성명</th><td><mark class="fill">[운영자 이름]</mark></td></tr>
-        <tr><th>연락처</th><td><mark class="fill">jinsh6585@naver.com</mark></td></tr>
+        <tr><th>연락처</th><td><mark class="fill">[연락용 이메일]</mark></td></tr>
       </tbody>
     </table>
 
@@ -484,7 +492,7 @@
   <button type="button" data-go="terms">이용 안내</button>
   <button type="button" data-go="help">고객센터</button>
   <button type="button" data-go="privacy"><b>개인정보 처리방침</b></button>
-  <span>문의: <mark class="fill">jinsh6585@naver.com</mark></span>
+  <span>문의: <mark class="fill">[연락용 이메일]</mark></span>
   <button type="button" id="foot-withdraw" data-withdraw-go hidden>회원 탈퇴</button>
 </footer>
 

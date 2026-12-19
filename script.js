@@ -448,7 +448,7 @@ function openProfile(kind, id) {
 }
 function refreshAll() {
   rebuild();
-  redraw.creators(); redraw.editors(); renderHome(); renderNav(); renderReqs(); renderAdmin();
+  redraw.creators(); redraw.editors(); renderHome(); renderNav(); renderSide(); renderReqs(); renderAdmin(); renderSide();
   if (cur && !profile.hidden && !editing) showProfile();
 }
 
@@ -623,7 +623,7 @@ function renderReqs() {
     (!q || [r.name, r.platform, r.cat, r.type, r.memo, dbProfiles[r.owner]?.game].join(" ").toLowerCase().includes(q))).sort(byNew);
   document.getElementById("list-reqs").innerHTML = items.length ? items.map(reqCard).join("")
     : `<p class="empty">${reqs.length ? "조건에 맞는 의뢰가 없어요. 필터를 바꿔 보세요." : "아직 올라온 의뢰가 없어요. 크리에이터라면 첫 의뢰를 올려 보세요!"}</p>`;
-  const latest = visibleReqs().filter(r => r.open !== false).sort(byNew).slice(0, 3);
+  const latest = visibleReqs().filter(r => r.open !== false).sort(byNew).slice(0, 4);
   document.getElementById("home-reqs").innerHTML = latest.length ? latest.map(r => `
     <button class="mini req-mini" data-go="reqs">
       <div class="av" style="background:${avColor(r.name)}">${esc(String(r.name)[0])}</div>
@@ -1022,6 +1022,45 @@ function prefillRequest() {
   if (!f.cat.value) f.cat.value = CATS.includes(p.cat) ? p.cat : "";
 }
 
+// ===== 메인 화면 옆 패널 =====
+const PF_FIELDS = { creator: ["photo", "one", "intro", "game", "url", "schedule", "need", "traits", "pros", "videos"], editor: ["photo", "one", "intro", "cats", "price", "days", "tools", "traits", "pros", "videos"] };
+function completeness(p) {
+  const fs = PF_FIELDS[p.kind] || [];
+  const done = fs.filter(f => Array.isArray(p[f]) ? p[f].length : p[f] && !(f === "url" && Object.values(PLATFORM_URL).includes(p[f]))).length;
+  return Math.round(done / fs.length * 100);
+}
+function renderSide() {
+  const el = document.getElementById("side-panel"); if (!el) return;
+  const tiles = `<div class="quick">
+      <button data-go="request"><span class="qi" style="background:#EEEDFD;color:var(--accent)">✎</span>의뢰 등록</button>
+      <button data-go="reqs"><span class="qi" style="background:#FFF3D1;color:#B07A00">☰</span>의뢰 찾기</button>
+      <button data-go="help"><span class="qi" style="background:#FFE3EA;color:#C2185B">?</span>고객센터</button>
+      <button data-go="terms"><span class="qi" style="background:#DDF7EC;color:#137A4D">✓</span>이용 안내</button>
+    </div>`;
+  const m = me();
+  if (!m) {
+    el.innerHTML = `<h2 class="side-title">CUT:ON이 처음이세요?</h2>
+      <p class="side-sub">Google 계정으로 10초 만에 시작하고, 프로필을 올려 연락을 받아 보세요.</p>
+      <button class="cta side-login" data-login>로그인 / 회원가입</button>${tiles}`;
+    return;
+  }
+  const p = dbProfiles[m.uid], pct = completeness(p), myReqs = reqs.filter(r => r.owner === m.uid && r.open !== false).length;
+  el.innerHTML = `<div class="side-me">
+      ${avHtml(p)}
+      <div><h2 class="side-title">${esc(p.name)}님, 반가워요</h2><p class="side-sub">${m.kind === "creator" ? "크리에이터" : "편집자"} 회원${p.verified ? " · ✓ 채널 인증" : ""}</p></div>
+    </div>
+    <div class="side-stats">
+      <button data-go="inbox"><b>${unread()}</b><span>새 연락</span></button>
+      <button data-mine><b>${reviewsOf(m.uid).length}</b><span>받은 후기</span></button>
+      ${m.kind === "creator" ? `<button data-go="reqs"><b>${myReqs}</b><span>진행 중 의뢰</span></button>` : `<button data-go="reqs"><b>${visibleReqs().filter(r => r.open !== false).length}</b><span>열린 의뢰</span></button>`}
+    </div>
+    <div class="side-pct">
+      <div class="pct-head"><span>프로필 완성도</span><b>${pct}%</b></div>
+      <div class="pct-bar"><i style="width:${pct}%"></i></div>
+      ${pct < 100 ? `<button class="linkish" data-mine>프로필을 채우면 연락을 더 많이 받아요</button>` : `<span class="hint">프로필을 모두 채웠어요!</span>`}
+    </div>${tiles}`;
+}
+
 // ===== 메인 화면 =====
 function renderHome() {
   const CAT_DESC = { "게임": "롤, FPS, 스팀 게임", "토크": "저스트 채팅, 사연", "음악": "노래, 커버, 연주", "스포츠": "같이 보기, 중계", "먹방·요리": "먹방, 요리 방송", "기타": "그 밖의 방송" };
@@ -1033,7 +1072,7 @@ function renderHome() {
   document.getElementById("home-cats").innerHTML = Object.keys(CAT_DESC).map(c =>
     `<button data-home-cat="${c}" data-c="${c}"><b>${c}</b><small>${CAT_DESC[c]}${count(c) ? ` · ${count(c)}명` : ""}</small></button>`).join("");
   // 실제 회원 먼저, 그다음 정기 작업 원하는 사람
-  const pick = arr => [...arr].sort((a, b) => (a.sample - b.sample) || (b.regular - a.regular)).slice(0, 3);
+  const pick = arr => [...arr].sort((a, b) => (a.sample - b.sample) || (b.regular - a.regular)).slice(0, 4);
   document.getElementById("home-creators").innerHTML = pick(creators).map(c => `
     <button class="mini" data-mini="creator" data-id="${esc(c.id)}">
       ${avHtml(c)}

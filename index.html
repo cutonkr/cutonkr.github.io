@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CUT:ON · 스트리머와 편집자를 잇는 곳</title>
+  <meta name="description" content="치지직, SOOP, 유튜브 스트리머와 영상 편집자를 이어 주는 곳. 편집자를 찾고, 의뢰를 올리고, 함께할 스트리머에게 먼저 제안하세요.">
+  <meta name="theme-color" content="#4F46E5">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CUT:ON">
+  <meta property="og:title" content="CUT:ON · 스트리머와 편집자를 잇는 곳">
+  <meta property="og:description" content="방송은 스트리머가, 편집은 맞는 편집자가. 치지직·SOOP·유튜브 스트리머와 영상 편집자 매칭.">
+  <!-- 사이트를 올린 뒤 og.png 파일의 전체 주소로 바꿔 주세요. 예: https://아이디.github.io/cuton/og.png -->
+  <meta property="og:image" content="og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='900' fill='white' text-anchor='middle'%3EON%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" data-go="home" aria-label="CUT:ON 홈"><span class="b-cut">CUT</span><span class="b-colon">:</span><span class="b-on">ON</span></button>
+  <form class="top-search" id="home-search" role="search">
+    <select name="where" aria-label="찾을 대상"><option value="editors">편집자</option><option value="creators">크리에이터</option></select>
+    <input type="search" name="q" placeholder="롤, 쇼츠, 썸네일, SOOP…" aria-label="검색어">
+    <button type="submit" aria-label="검색">검색</button>
+  </form>
+  <nav>
+    <button data-go="editors">편집자 찾기</button>
+    <button data-go="creators">크리에이터 찾기</button>
+    <button data-go="reqs">의뢰 찾기</button>
+    <button class="cta" data-go="request">의뢰 등록</button>
+    <span id="auth-nav"></span>
+  </nav>
+</header>
+
+<main>
+  <p id="db-banner" class="db-banner" role="status" hidden></p>
+  <section id="home" class="view">
+    <div class="hero">
+      <p class="hero-plats" id="hero-plats"></p>
+      <h1>방송은 스트리머가,<br>편집은 맞는 편집자가</h1>
+      <p class="lead">스트리머는 편집자를 찾고, 편집자는 함께할 스트리머를 직접 찾아 제안합니다.</p>
+      <div class="actions">
+        <button class="cta" data-go="editors">편집자 찾기 (스트리머용)</button>
+        <button class="ghost" data-go="creators">크리에이터 찾기 (편집자용)</button>
+      </div>
+    </div>
+
+
+    <section class="home-sec">
+      <h2>방송 플랫폼으로 찾기</h2>
+      <div class="plat-grid" id="home-plats"></div>
+    </section>
+
+    <section class="home-sec">
+      <h2>방송 카테고리로 찾기</h2>
+      <div class="cat-grid" id="home-cats"></div>
+    </section>
+
+    <section class="home-sec">
+      <div class="sec-head"><h2>편집자를 찾고 있는 스트리머</h2><button class="more" data-go="creators">전체 보기</button></div>
+      <div class="mini-list" id="home-creators"></div>
+    </section>
+
+    <section class="home-sec">
+      <div class="sec-head"><h2>지금 의뢰받는 편집자</h2><button class="more" data-go="editors">전체 보기</button></div>
+      <div class="mini-list" id="home-editors"></div>
+    </section>
+
+    <section class="home-sec">
+      <div class="sec-head"><h2>새로 올라온 의뢰</h2><button class="more" data-go="reqs">전체 보기</button></div>
+      <div class="mini-list" id="home-reqs"></div>
+    </section>
+
+    <section class="home-sec">
+      <h2>이렇게 이용해요</h2>
+      <div class="how">
+        <div>
+          <h3>스트리머라면</h3>
+          <ol class="steps">
+            <li><b>프로필 만들기</b>방송 카테고리와 원하는 작업을 적습니다.</li>
+            <li><b>편집자 고르기</b>포트폴리오 영상을 보고 의뢰를 문의합니다.</li>
+            <li><b>정기 의뢰로 이어가기</b>맞는 편집자와 매주 작업을 맡깁니다.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>편집자라면</h3>
+          <ol class="steps">
+            <li><b>포트폴리오 올리기</b>작업한 영상과 가격을 적습니다.</li>
+            <li><b>스트리머 찾기</b>편집자를 구하는 방송에 먼저 제안합니다.</li>
+            <li><b>꾸준한 일감 만들기</b>정기 편집자로 함께합니다.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-join" id="home-join">
+      <h2>내 프로필을 올려 보세요</h2>
+      <p>가입하면 바로 프로필을 만들고 연락을 주고받을 수 있습니다.</p>
+      <button class="cta" data-signup>무료로 가입하기</button>
+    </section>
+  </section>
+
+  <section id="editors" class="view" hidden>
+    <button class="back" data-go="home">← 메인으로</button>
+    <h2>편집자 찾기</h2>
+    <div class="tools">
+      <input type="search" id="q-editors" placeholder="이름, 방송 카테고리, 작업 내용으로 검색">
+      <label class="chk"><input type="checkbox" id="r-editors">정기 의뢰 가능만</label>
+    </div>
+    <div class="chips" id="chips-editors"></div>
+    <div class="list" id="list-editors"></div>
+  </section>
+
+  <section id="creators" class="view" hidden>
+    <button class="back" data-go="home">← 메인으로</button>
+    <h2>크리에이터 찾기</h2>
+    <p class="sub">편집자를 구하는 스트리머를 찾아 먼저 제안을 보내 보세요.</p>
+    <div class="tools">
+      <input type="search" id="q-creators" placeholder="이름, 방송 카테고리, 게임 이름으로 검색">
+      <select id="p-creators" aria-label="방송 플랫폼"><option value="">모든 플랫폼</option></select>
+      <label class="chk"><input type="checkbox" id="r-creators">정기 편집자 구함만</label>
+    </div>
+    <div class="chips" id="chips-creators"></div>
+    <div class="list" id="list-creators"></div>
+  </section>
+
+  <section id="profile" class="view" hidden></section>
+
+  <section id="login" class="view" hidden>
+    <div class="auth">
+      <div id="auth-start">
+        <h2>CUT:ON 시작하기</h2>
+        <p class="auth-lead">Google 계정으로 로그인하면 바로 프로필을 만들 수 있어요.</p>
+        <button class="google-btn" id="google-login" type="button"><span class="g">G</span>Google로 계속하기</button>
+        <p class="auth-msg" id="login-msg" role="status"></p>
+      </div>
+      <form id="f-onboard" novalidate hidden>
+        <h2>프로필 만들기</h2>
+        <fieldset>
+          <legend>어떤 회원으로 활동할까요?</legend>
+          <label class="chk"><input type="radio" name="role" value="creator" checked>크리에이터 (스트리머)</label>
+          <label class="chk"><input type="radio" name="role" value="editor">편집자</label>
+        </fieldset>
+        <label>활동 이름<input name="name" required placeholder="방송 이름 또는 편집자 이름"></label>
+        <div class="rules-box">
+          <b>가입 전에 꼭 확인해 주세요</b>
+          <ul>
+            <li>CUT:ON은 스트리머와 편집자를 <b>연결만</b> 해 줘요. 편집비 결제에 관여하지 않고, 회원 사이의 거래 분쟁은 책임지지 않아요.</li>
+            <li>유명 스트리머를 사칭하거나 돈만 받고 연락이 끊기는 사기가 있을 수 있어요. 상대의 방송 채널을 꼭 확인하세요.</li>
+            <li>포트폴리오에는 직접 만들었거나 허락받은 영상만 올려 주세요.</li>
+            <li>프로필과 의뢰는 누구나 볼 수 있어요. 전화번호, 주소는 적지 마세요.</li>
+            <li><b>욕설, 비하, 성적인 말, 도배, 사기·사칭 등을 하면 글이 삭제되고 이용이 정지될 수 있어요.</b> 심하면 경고 없이 바로 정지돼요.</li>
+            <li>운영자 혼자 운영해서 문의 답변에 최대 10일이 걸릴 수 있어요.</li>
+          </ul>
+          <button type="button" class="linkish" data-go="terms">이용 안내 전체 보기</button>
+        </div>
+        <label class="chk agree"><input type="checkbox" name="agree">위 내용과 개인정보 처리방침을 확인했고, 만 14세 이상이에요</label>
+        <button class="cta" type="submit">프로필 만들기</button>
+        <p class="auth-msg" role="status"></p>
+      </form>
+      <p class="auth-note">로그인하기 전에 <button type="button" class="linkish" data-go="privacy">개인정보 처리방침</button>을 확인해 주세요. Google 계정의 이메일은 로그인에만 쓰이고 다른 사람에게 보이지 않아요. 만 14세 미만은 가입할 수 없어요.</p>
+    </div>
+  </section>
+
+  <section id="inbox" class="view" hidden>
+    <button class="back" data-go="home">← 메인으로</button>
+    <h2>연락함</h2>
+    <div class="chips" id="inbox-tabs">
+      <button class="chip" data-box="in" aria-pressed="true">받은 연락</button>
+      <button class="chip" data-box="out" aria-pressed="false">보낸 연락</button>
+    </div>
+    <div class="list" id="inbox-list"></div>
+  </section>
+
+  <section id="reqs" class="view" hidden>
+    <button class="back" data-go="home">← 메인으로</button>
+    <div class="sec-head"><h2>의뢰 찾기</h2><button class="cta" data-go="request">의뢰 등록</button></div>
+    <p class="sub">스트리머가 올린 편집 의뢰예요. 마음에 드는 의뢰에 바로 지원해 보세요.</p>
+    <div class="tools">
+      <input type="search" id="q-reqs" placeholder="채널 이름, 게임, 요청 내용으로 검색">
+      <select id="p-reqs" aria-label="방송 플랫폼"><option value="">모든 플랫폼</option></select>
+      <select id="t-reqs" aria-label="편집 종류"><option value="">모든 편집 종류</option><option>영상 편집</option><option>썸네일·디자인</option><option>자막</option><option>방송 꾸미기</option></select>
+      <label class="chk"><input type="checkbox" id="r-reqs">정기 의뢰만</label>
+      <label class="chk"><input type="checkbox" id="c-reqs">마감된 의뢰도 보기</label>
+    </div>
+    <div class="list" id="list-reqs"></div>
+  </section>
+
+  <section id="admin" class="view" hidden>
+    <button class="back" data-go="home">← 메인으로</button>
+    <h2>관리자</h2>
+    <div class="chips" id="admin-tabs">
+      <button class="chip" data-atab="reports" aria-pressed="true">신고</button>
+      <button class="chip" data-atab="asks" aria-pressed="false">문의</button>
+      <button class="chip" data-atab="verify" aria-pressed="false">채널 인증</button>
+      <button class="chip" data-atab="members" aria-pressed="false">회원</button>
+      <button class="chip" data-atab="reqs" aria-pressed="false">의뢰</button>
+    </div>
+    <div id="admin-body" class="list"></div>
+  </section>
+
+  <section id="help" class="view" hidden>
+    <button class="back" data-go="home">← 메인으로</button>
+    <h2>고객센터</h2>
+    <p class="sub">궁금한 점은 자주 묻는 질문에서 먼저 찾아보고, 답이 없으면 문의를 남겨 주세요.</p>
+    <nav class="help-jump">
+      <a href="#faq-box">자주 묻는 질문</a><a href="#ask-box">문의하기</a><a href="#my-asks">내 문의 내역</a>
+    </nav>
+
+    <section class="help-sec" id="faq-box">
+      <h3>자주 묻는 질문</h3>
+      <div class="faq-list">
+        <details class="faq"><summary>CUT:ON은 어떤 사이트인가요?</summary><p>치지직, SOOP, 유튜브 등에서 방송하는 스트리머와 영상 편집자를 이어 주는 곳이에요. 스트리머는 편집자를 찾아 의뢰하고, 편집자는 함께할 스트리머를 찾아 먼저 제안할 수 있어요.</p></details>
+        <details class="faq"><summary>이용 요금이 있나요?</summary><p>지금은 가입, 프로필 등록, 연락 모두 무료예요. 요금이 생기게 되면 미리 사이트에 알릴게요.</p></details>
+        <details class="faq"><summary>편집비는 어떻게 주고받나요?</summary><p>CUT:ON은 결제에 관여하지 않아요. 편집비와 작업 방식은 스트리머와 편집자가 직접 정해요. 처음 거래할 때는 짧은 테스트 작업을 먼저 해 보거나, 작업 범위·수정 횟수·마감일·금액을 메시지로 남겨 두는 것을 추천해요. 회원 사이의 거래 분쟁은 CUT:ON이 책임지지 않으니 주의해 주세요.</p></details>
+        <details class="faq"><summary>연락은 어떻게 주고받나요?</summary><p>상대 프로필에서 "제안 보내기"나 "의뢰 문의"를 누르고 메시지와 연락 방법(디스코드 아이디 등)을 적어 보내면, 상대의 "받은 연락"에 전달돼요. 그다음부터는 적어 준 연락 방법으로 이야기하면 돼요.</p></details>
+        <details class="faq"><summary>내 프로필은 누가 볼 수 있나요?</summary><p>프로필과 의뢰는 로그인하지 않은 사람도 볼 수 있어요. 전화번호처럼 공개하고 싶지 않은 정보는 적지 마세요. Google 계정 이메일은 다른 사람에게 보이지 않아요.</p></details>
+        <details class="faq"><summary>프로필 사진과 포트폴리오 영상은 어떻게 넣나요?</summary><p>로그인 후 오른쪽 위 내 이름 → "프로필 수정"에서 사진을 고르고, "영상 추가"로 영상 제목과 주소를 넣어요. 유튜브 주소는 프로필에서 바로 재생돼요.</p></details>
+        <details class="faq"><summary>이상한 사람이나 사기 의심 회원을 만났어요</summary><p>상대 프로필이나 받은 연락 옆의 "신고" 버튼을 눌러 주세요. 운영자가 확인하고 필요하면 프로필을 삭제해요. 돈을 잃는 등 실제 피해가 있다면 경찰청 사이버범죄 신고(182)에도 알려 주세요.</p></details>
+        <details class="faq"><summary>"예시"라고 표시된 프로필은 뭔가요?</summary><p>사이트가 어떻게 보이는지 보여 주려고 넣은 예시예요. 실제 회원이 아니라서 연락을 보내도 전달되지 않아요.</p></details>
+        <details class="faq"><summary>회원 탈퇴는 어떻게 하나요?</summary><p>로그인 후 내 프로필 맨 아래(또는 사이트 맨 아래 메뉴의 "회원 탈퇴")에서 "회원 탈퇴하기"를 두 번 누르면 돼요. 프로필, 주고받은 연락, 의뢰, 문의 내역이 모두 삭제되고 되돌릴 수 없어요.</p></details>
+      </div>
+    </section>
+
+    <section class="help-sec" id="ask-box">
+      <h3>문의하기</h3>
+      <form id="ask-form" novalidate>
+        <label>문의 종류
+          <select name="cat" required>
+            <option value="">선택하세요</option>
+            <option>이용 방법</option><option>계정·로그인</option><option>신고·분쟁</option><option>오류 제보</option><option>제안하기</option><option>기타</option>
+          </select>
+        </label>
+        <label>제목<input name="title" maxlength="60" required></label>
+        <label>내용 <span class="hint">2000자까지</span><textarea name="body" rows="6" maxlength="2000" required placeholder="어떤 화면에서 무엇을 하다가 생긴 일인지 자세히 적어 주시면 빨리 도와드릴 수 있어요."></textarea></label>
+        <button class="cta" type="submit">문의 보내기</button>
+        <p id="ask-msg" role="status"></p>
+      </form>
+      <p class="help-note">로그인이 안 되는 등 문의를 남길 수 없다면 <mark class="fill">[jinsh6585@naver.com]</mark>로 보내 주세요. 답변까지 최대 10일이 걸릴 수 있어요.</p>
+    </section>
+
+    <section class="help-sec" id="my-asks">
+      <h3>내 문의 내역</h3>
+      <div class="list" id="ask-list"></div>
+    </section>
+  </section>
+
+  <section id="terms" class="view policy" hidden>
+    <button class="back" data-go="home">← 메인으로</button>
+    <h2>이용 안내</h2>
+    <p>CUT:ON을 안전하게 쓰기 위해 알아 두어야 할 내용과 지켜야 할 규칙이에요. 가입하면 이 내용에 동의한 것으로 봐요.</p>
+
+    <h3>1. CUT:ON이 하는 일</h3>
+    <ul>
+      <li>CUT:ON은 스트리머와 편집자가 서로를 찾고 연락할 수 있게 연결해 주는 곳이에요.</li>
+      <li>편집 계약이나 결제의 당사자가 아니에요. 작업 조건과 편집비는 회원끼리 직접 정해요.</li>
+    </ul>
+
+    <h3>2. 거래할 때 주의할 점</h3>
+    <ul>
+      <li>CUT:ON은 편집비 결제에 관여하지 않고, 돈을 받지 못하거나 작업물을 받지 못하는 등 회원 사이의 분쟁을 책임지지 않아요.</li>
+      <li>작업 범위, 수정 횟수, 마감일, 금액을 메시지로 남겨 두세요.</li>
+      <li>처음 거래하는 상대라면 짧은 테스트 작업부터 해 보고, 큰 금액을 한 번에 먼저 보내지 마세요.</li>
+      <li>모르는 링크나 파일을 받으면 열기 전에 조심하세요.</li>
+    </ul>
+
+    <h3>3. 사기와 사칭 주의</h3>
+    <ul>
+      <li>유명 스트리머나 편집자를 사칭하는 계정이 있을 수 있어요. 프로필의 방송 채널에 들어가 본인이 맞는지 확인하세요.</li>
+      <li>의심되는 회원은 "신고" 버튼으로 알려 주세요. 돈을 잃는 등 실제 피해가 생기면 경찰청 사이버범죄 신고(182)에 알려 주세요.</li>
+    </ul>
+
+    <h3>4. 저작권</h3>
+    <ul>
+      <li>포트폴리오에는 직접 만들었거나 원작자(스트리머)에게 허락받은 영상만 올려 주세요.</li>
+      <li>권리자가 삭제를 요청하면 해당 내용을 지울 수 있어요.</li>
+    </ul>
+
+    <h3>5. 개인정보 보호</h3>
+    <ul>
+      <li>프로필과 의뢰는 로그인하지 않은 사람도 볼 수 있어요. 전화번호, 주소, 실명 같은 정보는 적지 마세요.</li>
+      <li>다른 사람의 개인정보를 허락 없이 올리면 안 돼요.</li>
+    </ul>
+
+    <h3>6. 금지 행동과 이용 정지</h3>
+    <p>다음 행동은 금지돼요.</p>
+    <ul>
+      <li>욕설, 비하, 혐오 표현, 괴롭힘</li>
+      <li>성적인 내용, 불법 촬영물 등 불법 정보</li>
+      <li>같은 내용 도배, 광고, 스팸 메시지</li>
+      <li>사기, 다른 사람 사칭, 거짓 정보</li>
+      <li>다른 사람의 개인정보나 저작물을 허락 없이 올리는 것</li>
+      <li>사이트를 망가뜨리거나 정상적인 이용을 방해하는 것</li>
+    </ul>
+    <p>규칙을 어기면 위반 정도에 따라 다음과 같이 조치해요.</p>
+    <table>
+      <tbody>
+        <tr><th>1단계</th><td>문제가 된 프로필 내용이나 의뢰 삭제</td></tr>
+        <tr><th>2단계</th><td>이용 정지: 프로필이 목록에서 숨겨지고, 연락 보내기와 프로필 수정을 할 수 없어요</td></tr>
+        <tr><th>3단계</th><td>영구 정지 및 계정 삭제</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>사기, 불법 정보, 심한 욕설처럼 피해가 큰 경우에는 경고 없이 바로 정지될 수 있어요.</li>
+      <li>범죄로 보이는 행동은 수사기관의 요청이 있으면 협조할 수 있어요.</li>
+      <li>정지가 잘못됐다고 생각되면 고객센터로 이의를 제기할 수 있어요. 정지된 계정도 문의는 남길 수 있어요.</li>
+    </ul>
+
+    <h3>7. 운영 안내</h3>
+    <ul>
+      <li>운영자 1명이 운영하고 있어서 문의 답변에 최대 10일이 걸릴 수 있어요.</li>
+      <li>무료 서비스 사용량 한도를 넘거나 점검이 필요하면 사이트가 잠시 멈출 수 있어요.</li>
+      <li>이 안내가 바뀌면 시행 전에 사이트에 알려요.</li>
+    </ul>
+
+    <h3>8. 회원 탈퇴</h3>
+    <p>언제든지 탈퇴할 수 있어요. 로그인 후 오른쪽 위 내 이름을 눌러 내 프로필로 가면 맨 아래에 "회원 탈퇴"가 있어요. 맨 아래 메뉴의 "회원 탈퇴"를 눌러도 돼요.</p>
+
+    <p class="hint">이 안내는 <mark class="fill">2026년 12월 19일</mark>부터 시행됩니다.</p>
+  </section>
+
+  <section id="privacy" class="view policy" hidden>
+    <button class="back" data-go="home">← 메인으로</button>
+    <h2>개인정보 처리방침</h2>
+    <p>CUT:ON(이하 "사이트")은 「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 어떻게 처리하는지 알리고, 관련 고충을 빠르게 처리하기 위해 다음과 같이 개인정보 처리방침을 공개합니다.</p>
+
+    <div class="policy-sum">
+      <p><b>한눈에 보기</b></p>
+      <ul>
+        <li>Google 로그인으로 가입하며, 비밀번호는 사이트가 저장하지 않습니다.</li>
+        <li>프로필과 의뢰는 누구나 볼 수 있고, 연락(메시지)은 보낸 사람과 받는 사람만 볼 수 있습니다.</li>
+        <li>회원 탈퇴를 하면 프로필, 주고받은 연락, 등록한 의뢰, 문의 내역이 바로 삭제됩니다.</li>
+        <li>만 14세 미만은 가입할 수 없습니다.</li>
+      </ul>
+    </div>
+
+    <h3>1. 개인정보의 처리 목적</h3>
+    <p>사이트는 다음 목적으로만 개인정보를 처리하며, 목적이 바뀌면 미리 알리고 필요한 경우 동의를 받습니다.</p>
+    <ul>
+      <li>회원 가입과 로그인, 본인 확인</li>
+      <li>크리에이터와 편집자의 프로필 공개 및 검색·매칭</li>
+      <li>회원 사이의 제안·의뢰 문의(연락) 전달</li>
+      <li>편집 의뢰 등록과 게시</li>
+      <li>부정 이용 방지, 신고 처리, 고객센터 문의 응대</li>
+    </ul>
+
+    <h3>2. 처리하는 개인정보 항목</h3>
+    <table>
+      <thead><tr><th>구분</th><th>항목</th><th>수집 방법</th></tr></thead>
+      <tbody>
+        <tr><td>로그인 (필수)</td><td>Google 계정 이메일, 이름, 프로필 사진 주소, 계정 고유번호(UID)</td><td>Google 로그인 시 Google로부터 받음</td></tr>
+        <tr><td>프로필 (필수: 활동 이름 / 나머지 선택)</td><td>활동 이름, 프로필 사진, 한 줄 소개, 소개·특징·장점, 포트폴리오 영상 주소<br>크리에이터: 방송 플랫폼, 채널 주소, 방송 카테고리, 주로 하는 방송, 평균 시청자 수, 방송 시간, 원하는 작업<br>편집자: 편집 분야, 작업 카테고리, 가격, 작업 기간, 사용 프로그램</td><td>이용자가 직접 입력</td></tr>
+        <tr><td>연락 (보낼 때)</td><td>메시지 내용, 연락 방법(디스코드 아이디, 이메일 등 이용자가 적은 내용)</td><td>이용자가 직접 입력</td></tr>
+        <tr><td>의뢰 등록 (등록할 때)</td><td>채널 이름, 방송 플랫폼, 채널 주소, 방송 카테고리, 편집 종류, 의뢰 형태와 주기, 예산, 마감일, 요청 내용</td><td>이용자가 직접 입력</td></tr>
+        <tr><td>후기 (남길 때)</td><td>별점, 후기 내용, 작성자 활동 이름</td><td>이용자가 직접 입력</td></tr>
+        <tr><td>채널 인증 (요청할 때)</td><td>활동 이름, 방송 플랫폼, 방송 채널 주소</td><td>이용자가 요청할 때 프로필에서 가져옴</td></tr>
+        <tr><td>고객센터 문의 (보낼 때)</td><td>문의 종류, 제목, 내용, 답변 내용</td><td>이용자가 직접 입력</td></tr>
+        <tr><td>자동 생성</td><td>로그인 유지 정보, 작성·수정 시각</td><td>서비스 이용 중 자동 생성</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3. 공개 범위</h3>
+    <ul>
+      <li><b>프로필, 의뢰, 후기</b>: 로그인하지 않은 사람을 포함해 누구나 볼 수 있습니다. 후기에는 작성자의 활동 이름이 함께 표시됩니다. 공개를 원하지 않는 정보는 적지 마세요.</li>
+      <li><b>연락(메시지)</b>: 보낸 사람과 받는 사람만 볼 수 있습니다. 메시지에 적은 연락 방법은 받는 사람에게 전달됩니다.</li>
+      <li><b>Google 계정 이메일</b>: 로그인에만 쓰이며 다른 이용자에게 보이지 않습니다.</li>
+      <li><b>고객센터 문의</b>: 문의한 본인과 운영자만 볼 수 있습니다.</li>
+    </ul>
+
+    <h3>4. 보유 및 이용 기간</h3>
+    <p>회원 탈퇴 시까지 보유하고, 탈퇴하면 바로 파기합니다. 다만 법령에 따라 보관해야 하는 경우에는 그 기간 동안 보관합니다.</p>
+
+    <h3>5. 제3자 제공</h3>
+    <p>사이트는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 이용자가 동의한 경우나 법령에 특별한 규정이 있는 경우는 예외로 합니다.</p>
+
+    <h3>6. 처리 위탁 및 국외 이전</h3>
+    <p>사이트는 서비스 운영을 위해 다음과 같이 개인정보 처리를 위탁하며, 이 과정에서 개인정보가 국외로 이전될 수 있습니다.</p>
+    <table>
+      <tbody>
+        <tr><th>위탁받는 자 (이전받는 자)</th><td>Google LLC (Firebase) · 연락처: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a></td></tr>
+        <tr><th>위탁 업무</th><td>로그인 처리(Firebase Authentication), 회원 정보·프로필·연락·의뢰 저장(Cloud Firestore)</td></tr>
+        <tr><th>이전되는 국가</th><td>미국 등 Google 데이터센터가 있는 국가 (Cloud Firestore 저장 위치: 대한민국 서울)</td></tr>
+        <tr><th>이전 항목</th><td>2번에 적힌 모든 항목</td></tr>
+        <tr><th>이전 시기와 방법</th><td>서비스를 이용할 때마다 암호화된 네트워크로 전송</td></tr>
+        <tr><th>보유 기간</th><td>회원 탈퇴 또는 위탁 계약 종료 시까지</td></tr>
+        <tr><th>거부 방법</th><td>가입하지 않거나 회원 탈퇴를 하면 됩니다. 거부하면 로그인이 필요한 기능을 쓸 수 없습니다.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>7. 파기 절차와 방법</h3>
+    <p>회원 탈퇴를 하면 프로필, 주고받은 연락, 등록한 의뢰, 내가 쓴 후기, 채널 인증 요청, 고객센터 문의, 로그인 계정 정보를 바로 삭제합니다. 전자 파일 형태의 정보는 다시 살릴 수 없는 방법으로 삭제합니다.</p>
+
+    <h3>8. 이용자의 권리와 행사 방법</h3>
+    <ul>
+      <li>이용자는 언제든지 자신의 개인정보를 열람·정정·삭제하거나 처리 정지를 요구할 수 있습니다.</li>
+      <li>프로필 정보는 "프로필 수정"에서 직접 고칠 수 있고, "회원 탈퇴"로 모든 정보를 삭제할 수 있습니다.</li>
+      <li>그 밖의 요청은 아래 개인정보 보호책임자에게 이메일로 보내 주시면 10일 이내에 처리하고 결과를 알려 드립니다.</li>
+      <li>법정대리인이나 위임을 받은 사람을 통해서도 권리를 행사할 수 있습니다.</li>
+    </ul>
+
+    <h3>9. 만 14세 미만 아동</h3>
+    <p>사이트는 만 14세 미만 아동의 가입을 받지 않습니다. 만 14세 미만 아동의 정보가 수집된 것을 알게 되면 바로 삭제합니다.</p>
+
+    <h3>10. 안전성 확보 조치</h3>
+    <ul>
+      <li>본인만 자신의 프로필을 수정·삭제할 수 있고, 연락은 보낸 사람과 받는 사람만 볼 수 있도록 데이터베이스 접근 규칙을 설정했습니다.</li>
+      <li>모든 통신은 암호화(HTTPS)됩니다.</li>
+      <li>Google 로그인을 사용해 비밀번호를 사이트가 직접 저장하지 않습니다.</li>
+    </ul>
+
+    <h3>11. 자동 수집 장치의 설치·운영</h3>
+    <ul>
+      <li>로그인 상태를 유지하기 위해 브라우저 저장 공간에 로그인 정보를 저장합니다. 브라우저 설정에서 사이트 데이터를 지우면 삭제되며, 이 경우 로그아웃됩니다.</li>
+      <li>사이트는 광고나 방문 분석을 위한 추적 도구를 쓰지 않습니다.</li>
+      <li>프로필에 들어간 유튜브 영상을 재생하면 YouTube(Google)가 자체 쿠키를 사용할 수 있습니다.</li>
+    </ul>
+
+    <h3>12. 개인정보 보호책임자</h3>
+    <table>
+      <tbody>
+        <tr><th>성명</th><td><mark class="fill">[운영자 이름]</mark></td></tr>
+        <tr><th>연락처</th><td><mark class="fill">jinsh6585@naver.com</mark></td></tr>
+      </tbody>
+    </table>
+
+    <h3>13. 권익 침해 구제 방법</h3>
+    <p>개인정보 침해에 대한 상담이나 피해 구제가 필요하면 아래 기관에 문의할 수 있습니다.</p>
+    <ul>
+      <li>개인정보분쟁조정위원회: 1833-6972 (www.kopico.go.kr)</li>
+      <li>개인정보침해신고센터: 118 (privacy.kisa.or.kr)</li>
+      <li>대검찰청: 1301 (www.spo.go.kr)</li>
+      <li>경찰청: 182 (ecrm.police.go.kr)</li>
+    </ul>
+
+    <h3>14. 처리방침의 변경</h3>
+    <p>이 개인정보 처리방침은 <mark class="fill">2026년 12월 19일</mark>부터 시행됩니다. 내용이 바뀌면 시행 전에 사이트에 알립니다.</p>
+  </section>
+
+  <section id="request" class="view" hidden>
+    <button class="back" data-go="home">← 메인으로</button>
+    <h2>의뢰 등록</h2>
+    <p class="sub">크리에이터 회원만 등록할 수 있어요. 등록한 의뢰는 "의뢰 찾기"에 올라가고, 편집자가 보고 지원해요.</p>
+    <form id="form" novalidate>
+      <label>채널 이름<input name="name" required></label>
+      <label>방송 플랫폼
+        <select name="platform" required>
+          <option value="">선택하세요</option>
+          <option>치지직</option><option>SOOP</option><option>트위치</option><option>유튜브</option><option>기타</option>
+        </select>
+      </label>
+      <label>방송 채널 주소<input name="url" type="url" placeholder="내 방송 채널 주소" required></label>
+      <label>방송 카테고리
+        <select name="cat" required>
+          <option value="">선택하세요</option>
+          <option>게임</option><option>토크</option><option>음악</option><option>스포츠</option><option>먹방·요리</option><option>기타</option>
+        </select>
+      </label>
+      <label>편집 종류
+        <select name="type" required>
+          <option value="">선택하세요</option>
+          <option>영상 편집</option><option>썸네일·디자인</option><option>자막</option><option>방송 꾸미기</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>의뢰 형태</legend>
+        <label class="chk"><input type="radio" name="kind" value="once" checked>1회 의뢰</label>
+        <label class="chk"><input type="radio" name="kind" value="regular">정기 의뢰</label>
+      </fieldset>
+      <label id="freq-wrap" hidden>작업 주기
+        <select name="freq"><option value="">선택하세요</option><option>주 1회</option><option>주 2~3회</option><option>매일</option><option>월 1~2회</option></select>
+      </label>
+      <label>건당 예산 (원)<input name="budget" type="number" min="0" step="10000" required></label>
+      <label>마감일 또는 첫 작업일<input name="due" type="date" required></label>
+      <label>요청 내용<textarea name="memo" rows="4"></textarea></label>
+      <button class="cta" type="submit">의뢰 등록하기</button>
+      <p id="msg" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <span class="foot-brand">CUT:ON</span>
+  <button type="button" data-go="terms">이용 안내</button>
+  <button type="button" data-go="help">고객센터</button>
+  <button type="button" data-go="privacy"><b>개인정보 처리방침</b></button>
+  <span>문의: <mark class="fill">jinsh6585@naver.com</mark></span>
+  <button type="button" id="foot-withdraw" data-withdraw-go hidden>회원 탈퇴</button>
+</footer>
+
+<dialog id="dlg">
+  <h3 id="dlg-title"></h3>
+  <label>메시지<textarea id="dlg-msg" rows="4" placeholder="어떤 작업을 함께하고 싶은지 적어 주세요."></textarea></label>
+  <label>연락 방법<input id="dlg-contact" placeholder="디스코드 아이디, 이메일 등"></label>
+  <p id="dlg-note" role="status"></p>
+  <div class="actions">
+    <button class="cta" id="dlg-send">보내기</button>
+    <button class="ghost" id="dlg-close">닫기</button>
+  </div>
+</dialog>
+
+<dialog id="rv-dlg">
+  <h3 id="rv-title">후기 남기기</h3>
+  <fieldset class="stars-pick">
+    <legend>별점</legend>
+    <label><input type="radio" name="rv-star" value="5" checked>★★★★★</label>
+    <label><input type="radio" name="rv-star" value="4">★★★★</label>
+    <label><input type="radio" name="rv-star" value="3">★★★</label>
+    <label><input type="radio" name="rv-star" value="2">★★</label>
+    <label><input type="radio" name="rv-star" value="1">★</label>
+  </fieldset>
+  <label>후기 <span class="hint">300자까지</span><textarea id="rv-text" rows="4" maxlength="300" placeholder="같이 작업해 보니 어땠는지 적어 주세요."></textarea></label>
+  <p id="rv-note" role="status"></p>
+  <div class="actions">
+    <button class="cta" id="rv-send">후기 저장</button>
+    <button class="ghost" id="rv-close">닫기</button>
+  </div>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>

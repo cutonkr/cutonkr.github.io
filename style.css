@@ -532,3 +532,115 @@ main{max-width:var(--wrap)}
   .home-top .hero{padding:30px 22px}
 }
 @media (max-width:420px){.mini-list{grid-template-columns:1fr}}
+
+/* 검색창 알맞은 크기 + 로고 ON 빨간 박스 */
+.top-row .top-search{flex:0 1 600px;max-width:600px;height:48px}
+.top-auth{margin-left:auto}
+.brand .b-on{background:#F0364B}
+.brand:hover .b-on{background:#C9243A}
+
+/* ===== 폰 화면: 더 촘촘하게 (한 화면에 더 많은 정보) ===== */
+@media (max-width:760px){
+  main{padding:14px 14px 56px}
+  .top-row{padding:10px 0 8px;gap:8px}
+  .brand{font-size:21px}
+  .brand .b-on{padding:3px 6px 4px;border-radius:5px}
+  .top-row .top-search{height:40px;box-shadow:none}
+  .top-row .top-search select{font-size:13px;padding:0 4px 0 10px}
+  .top-row .top-search input{font-size:14px;padding:0 8px}
+  .top-row .top-search button{width:46px}
+  .top-auth button{padding:6px 10px;font-size:13px;border-radius:6px}
+  .top .top-menu button{font-size:14px;padding:6px 9px 10px}
+  .db-banner{font-size:13px;padding:10px 12px;margin-bottom:14px}
+
+  .home-top{gap:12px}
+  .home-top .hero{padding:20px 18px;border-radius:10px}
+  .home-top .hero h1{font-size:23px;line-height:1.3;margin:0 0 6px}
+  .hero .lead{font-size:13.5px;margin:0 0 14px}
+  .hero-plats{margin:0 0 10px}
+  .hero-plats .plat{font-size:10.5px;padding:1px 6px}
+  .hero::after{width:120px;height:120px;right:-44px;top:-44px}
+  .hero .actions{gap:8px;flex-wrap:nowrap}
+  .hero .actions button{flex:1;padding:9px 6px;font-size:13px}
+
+  .side-panel{padding:16px;gap:12px;border-radius:10px}
+  .side-title{font-size:17px}
+  .side-sub{font-size:13px}
+  .side-login{padding:11px;font-size:15px}
+  .quick{grid-template-columns:repeat(4,1fr);gap:6px}
+  .quick button{flex-direction:column;gap:4px;padding:8px 4px;font-size:12px;text-align:center}
+  .qi{width:26px;height:26px;border-radius:7px;font-size:13px}
+  .side-me .av{width:44px;height:44px;font-size:18px}
+  .side-stats button{padding:8px 4px}
+  .side-stats b{font-size:18px}
+
+  .home-sec{padding-top:26px}
+  .home-sec h2{font-size:18px;margin-bottom:10px}
+  .more{font-size:13px}
+  .plat-grid,.cat-grid{gap:8px}
+  .plat-grid button{padding:12px 12px}
+  .plat-grid b{font-size:15px}
+  .plat-grid small{font-size:11.5px}
+  .cat-grid{grid-template-columns:repeat(3,1fr)}
+  .cat-grid button{padding:10px}
+  .cat-grid b{font-size:14px}
+  .cat-grid small{font-size:11px;line-height:1.35}
+  .mini-list{gap:8px}
+  .mini{padding:10px;grid-template-columns:36px 1fr;gap:10px}
+  .mini .av{width:36px;height:36px;font-size:14px}
+  .mini b{font-size:14px}
+  .mini span{font-size:12.5px}
+  .how{gap:12px}
+  .how>div{padding:16px}
+  .how h3{font-size:15px;margin-bottom:10px}
+  .steps{gap:10px}
+  .steps li{padding-left:36px;font-size:13.5px}
+  .steps li::before{width:24px;height:24px;font-size:12px}
+  .home-join{margin-top:28px;padding:20px}
+  .home-join h2{font-size:18px}
+  .home-join p{font-size:13.5px;margin-bottom:12px}
+  h2{font-size:22px}
+  .site-foot{padding:20px 14px 30px;font-size:13px;gap:6px 14px}
+}
+@media (max-width:420px){.mini-list{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .hero-plats{display:none}
+  .home-top .hero{padding:18px 16px}
+  .home-top .hero h1{font-size:21px}
+  .hero .lead{font-size:13px;margin-bottom:12px;line-height:1.5}
+  .hero::before{display:none}
+  .hero .actions button{padding:9px 4px;font-size:12.5px;white-space:nowrap}
+  .side-panel{padding:14px;gap:10px}
+  .side-sub{display:none}
+  .side-title{font-size:16px}
+  .side-login{padding:10px;font-size:14px}
+  .side-me .av{width:38px;height:38px;font-size:16px}
+  .side-me .side-sub{display:block;font-size:12px;margin:0}
+  .side-stats b{font-size:16px}
+  .side-stats span{font-size:11px}
+  .side-stats button{padding:6px 4px}
+  .side-pct .linkish{display:none}
+  .pct-head{font-size:13px}
+  .quick button{padding:7px 2px;font-size:11.5px}
+}
+
+/* 메뉴를 가운데로 (폰에서 옆으로 밀어도 잘리지 않게) */
+.top-menu{justify-content:flex-start}
+.top .top-menu button:first-child{margin-left:auto;padding-left:14px}
+.top .top-menu button:last-child{margin-right:auto}
+@media (max-width:760px){
+  .top .top-menu button:first-child{padding-left:9px}
+  /* 플랫폼 버튼은 폰에서 한 줄에 4개 */
+  .plat-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+  .plat-grid button{padding:10px 8px;border-radius:8px}
+  .plat-grid b{font-size:13.5px}
+  .plat-grid small{font-size:10.5px}
+}
+
+/* 검색창도 가운데로: 로고(왼쪽) · 검색창(가운데) · 로그인(오른쪽) */
+@media (min-width:761px){
+  .top-row{display:grid;grid-template-columns:1fr minmax(0,600px) 1fr;gap:24px}
+  .top-row .brand{justify-self:start}
+  .top-row .top-search{width:100%;max-width:600px;flex:none}
+  .top-row .top-auth{justify-self:end;margin-left:0}
+}

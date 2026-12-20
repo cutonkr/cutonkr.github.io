@@ -1,5 +1,9 @@
 // 버전: index.html, style.css, script.js 세 파일을 바꿀 때마다 같은 숫자로 올려요.
-const APP_VERSION = "2026.12.20-2";
+const APP_VERSION = "2026.12.20-3";
+// ===== 이메일 알림 (EmailJS) =====
+// EmailJS에서 받은 값 세 개를 넣으면, 문의·신고가 들어올 때 cutonkr@gmail.com으로 메일이 와요.
+// 비어 있으면 메일은 보내지 않고 사이트는 그대로 동작해요.
+const EMAILJS = { publicKey: "", serviceId: "", templateId: "" };
 // CUT:ON — Firebase(Google 로그인 + Firestore)로 프로필과 연락을 저장합니다.
 // 예시 프로필은 사이트가 비어 보이지 않도록 넣어 둔 것이고, 실제 회원이 가입하면 앞쪽에 나옵니다.
 const PLATFORMS = ["치지직", "SOOP", "트위치", "유튜브", "기타"];
@@ -515,6 +519,7 @@ document.getElementById("dlg-send").addEventListener("click", async () => {
     btn.disabled = true; note.className = ""; note.textContent = "신고하는 중…";
     try {
       await fb.addDoc(fb.collection(fb.db, "reports"), { from: user.uid, ...reportInfo, reason: m.value.trim().slice(0, 1000), createdAt: fb.serverTimestamp() });
+      notifyAdmin("신고", `${reportInfo.type === "message" ? "연락" : "프로필"} 신고 · 대상: ${reportInfo.targetName}`, m.value.trim() + (reportInfo.quote ? `\n\n[신고된 메시지]\n${reportInfo.quote}` : ""));
       note.className = "ok"; note.textContent = "신고가 접수됐어요. 운영자가 확인할게요.";
       m.value = "";
     } catch (err) { note.className = "bad"; note.textContent = errText(err, "신고하지 못했어요."); btn.disabled = false; }
@@ -851,6 +856,30 @@ function openFromHash() {
   else if (location.hash === "#reqs") go("reqs");
 }
 
+// 문의·신고가 들어오면 운영자 메일로 알림 (실패해도 사이트 동작에는 영향 없음)
+let ejsLoading = null;
+function loadEmailJS() {
+  if (window.emailjs) return Promise.resolve(window.emailjs);
+  return ejsLoading ||= new Promise((ok, bad) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js";
+    sc.onload = () => (window.emailjs ? ok(window.emailjs) : bad(new Error("emailjs")));
+    sc.onerror = bad;
+    document.head.appendChild(sc);
+  });
+}
+async function notifyAdmin(kind, title, message) {
+  if (!EMAILJS.publicKey || !EMAILJS.serviceId || !EMAILJS.templateId) return;
+  try {
+    const ejs = await loadEmailJS();
+    await ejs.send(EMAILJS.serviceId, EMAILJS.templateId, {
+      kind, title: String(title).slice(0, 100), message: String(message).slice(0, 2000),
+      from_name: dbProfiles[user?.uid]?.name || user?.displayName || "회원",
+      site_link: location.href.split("#")[0]
+    }, { publicKey: EMAILJS.publicKey });
+  } catch (err) { console.warn("메일 알림을 보내지 못했어요", err); }
+}
+
 // ===== 고객센터 문의 =====
 let asks = [], stopAsks = null;
 const askForm = document.getElementById("ask-form"), askMsg = document.getElementById("ask-msg");
@@ -891,6 +920,7 @@ askForm.addEventListener("submit", async e => {
       owner: user.uid, name: dbProfiles[user.uid]?.name || user.displayName || "", cat: f.cat.value,
       title: f.title.value.trim().slice(0, 60), body: f.body.value.trim().slice(0, 2000), answer: "", createdAt: fb.serverTimestamp()
     });
+    notifyAdmin("고객센터 문의", `[${f.cat.value}] ${f.title.value.trim()}`, f.body.value.trim());
     askForm.reset();
     askMsg.className = "ok"; askMsg.textContent = "문의가 접수됐어요. 답변은 아래 \"내 문의 내역\"에서 볼 수 있어요.";
   } catch (err) { askMsg.className = "bad"; askMsg.textContent = errText(err, "문의를 보내지 못했어요."); }

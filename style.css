@@ -664,7 +664,7 @@ main{max-width:var(--wrap)}
 }
 
 /* ===== 버전 표시 (파일을 바꿀 때마다 세 파일 모두 같은 숫자로 올려요) ===== */
-:root{--cuton-version:"2026.12.20-6"}
+:root{--cuton-version:"2026.12.20-7"}
 .ver{font-size:12px;color:var(--sub);padding:3px 10px;border-radius:999px;background:var(--white);border:1px solid var(--line)}
 .ver.ok{color:#137A4D;border-color:#9ADBB9;background:#F3FCF7}
 .ver.bad{color:#B0302A;border-color:#E8A9A9;background:#FFF6F6;font-weight:700}
@@ -751,3 +751,16 @@ main{max-width:var(--wrap)}
 .quick{margin-top:6px}
 /* 메인 미리보기 카드의 편집 분야 라벨이 긴 막대로 보이던 문제 수정 */
 .mini b .role{display:inline-block;width:auto}
+
+/* ===== 관리자: 방문자 수 ===== */
+.visit-nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.visit-nums div{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.visit-nums small{display:block;color:var(--sub);font-size:13px}
+.visit-nums b{font-size:26px;color:var(--accent)}
+.visit-chart{display:flex;align-items:flex-end;gap:6px;height:200px;padding:16px 14px 8px;background:var(--white);border:1px solid var(--line);border-radius:10px}
+.vc-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.vc-col i{display:block;width:100%;max-width:34px;min-height:2px;background:var(--accent);border-radius:4px 4px 0 0}
+.vc-col:last-child i{background:#F0364B}
+.vc-n{font-size:12px;font-weight:700;color:var(--ink);min-height:16px}
+.vc-col small{font-size:11px;color:var(--sub)}
+@media (max-width:760px){.visit-nums{grid-template-columns:repeat(2,1fr)}.visit-nums div:last-child{grid-column:1/-1}.visit-chart{gap:3px;height:160px}.vc-n{font-size:10px}}

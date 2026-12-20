@@ -1,5 +1,5 @@
 // 버전: index.html, style.css, script.js 세 파일을 바꿀 때마다 같은 숫자로 올려요.
-const APP_VERSION = "2026.12.20-4";
+const APP_VERSION = "2026.12.20-5";
 // ===== 이메일 알림 (EmailJS) =====
 // EmailJS에서 받은 값 세 개를 넣으면, 문의·신고가 들어올 때 cutonkr@gmail.com으로 메일이 와요.
 // 비어 있으면 메일은 보내지 않고 사이트는 그대로 동작해요.
@@ -105,9 +105,10 @@ const badMsg = w => `부적절한 표현("${w}")이 들어 있어요. 고친 뒤
 
 // ===== 데이터 =====
 // 예시 프로필(sample) + Firestore에 저장된 실제 프로필
-SAMPLE_CREATORS.forEach((c, i) => Object.assign(c, { id: "sample-c" + i, kind: "creator", sample: true, url: PLATFORM_URL[c.platform] || c.url }));
-SAMPLE_EDITORS.forEach((e, i) => Object.assign(e, { id: "sample-e" + i, kind: "editor", sample: true }));
+SAMPLE_CREATORS.forEach(c => Object.assign(c, { id: "sample-c-" + c.name, kind: "creator", sample: true, url: PLATFORM_URL[c.platform] || c.url }));
+SAMPLE_EDITORS.forEach(e => Object.assign(e, { id: "sample-e-" + e.name, kind: "editor", sample: true }));
 const creators = [], editors = [];
+let hiddenSamples = new Set(); // 관리자가 숨긴 예시 프로필 (Firestore settings/site)
 let dbProfiles = {}; // { uid: 프로필 }
 function rebuild() {
   const real = Object.entries(dbProfiles).filter(([, p]) => !p.banned).map(([id, p]) => ({ ...p, id }))
@@ -115,8 +116,9 @@ function rebuild() {
   creators.length = 0; editors.length = 0;
   // 실제 회원이 3명 이상 생기면 예시 프로필은 자동으로 숨겨요
   const rc = real.filter(p => p.kind === "creator"), re = real.filter(p => p.kind === "editor");
-  creators.push(...rc, ...(rc.length < 3 ? SAMPLE_CREATORS : []));
-  editors.push(...re, ...(re.length < 3 ? SAMPLE_EDITORS : []));
+  const shown = arr => arr.filter(x => !hiddenSamples.has(x.id));
+  creators.push(...rc, ...(rc.length < 3 ? shown(SAMPLE_CREATORS) : []));
+  editors.push(...re, ...(re.length < 3 ? shown(SAMPLE_EDITORS) : []));
 }
 rebuild();
 const listOf = kind => (kind === "creator" ? creators : editors);
@@ -270,7 +272,7 @@ function showProfile() {
           ${isC && chanUrl(p) ? `<a class="ghost" href="${esc(chanUrl(p))}" target="_blank" rel="noopener">${esc(p.platform)} 채널 보기</a>` : ""}
           ${mine
             ? `<button class="cta" data-edit>프로필 수정</button><button class="ghost" data-copy-link>프로필 링크 복사</button>`
-            : `<button class="cta" data-contact="${kind}" data-id="${esc(p.id)}">${isC ? "제안 보내기" : "의뢰 문의"}</button>${p.sample ? "" : `<button class="danger-btn" data-report="profile" data-id="${esc(p.id)}" data-name="${esc(p.name)}">신고</button>`}`}
+            : `<button class="cta" data-contact="${kind}" data-id="${esc(p.id)}">${isC ? "제안 보내기" : "의뢰 문의"}</button>${p.sample && isAdmin ? `<button class="danger-btn" data-hide-sample="${esc(p.id)}">이 예시 숨기기 (관리자)</button>` : ""}${p.sample ? "" : `<button class="danger-btn" data-report="profile" data-id="${esc(p.id)}" data-name="${esc(p.name)}">신고</button>`}`}
         </div>
       </div>
     </div>
@@ -772,7 +774,7 @@ function renderAdmin() {
   document.querySelectorAll("[data-atab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.atab === aTab));
   const counts = { reports: adm.reports.length, asks: adm.asks.filter(a => !a.answer).length, verify: adm.verify.length };
   document.querySelectorAll("[data-atab]").forEach(b => {
-    const base = { reports: "신고", asks: "문의", verify: "채널 인증", members: "회원", reqs: "의뢰" }[b.dataset.atab];
+    const base = { reports: "신고", asks: "문의", verify: "채널 인증", members: "회원", reqs: "의뢰", samples: "예시 프로필" }[b.dataset.atab];
     b.textContent = counts[b.dataset.atab] ? `${base} ${counts[b.dataset.atab]}` : base;
   });
   const empty = t => `<p class="empty">${t}</p>`;
@@ -814,6 +816,18 @@ function renderAdmin() {
         </div>
       </article>`).join("") : empty("아직 회원이 없어요.");
   }
+  if (aTab === "samples") {
+    const all = [...SAMPLE_CREATORS, ...SAMPLE_EDITORS], hid = all.filter(x => hiddenSamples.has(x.id)).length;
+    el.innerHTML = `<p class="hint">사이트가 비어 보이지 않게 넣어 둔 예시예요. 숨기면 모든 방문자에게서 사라지고, 언제든 다시 보이게 할 수 있어요. 실제 회원이 3명 이상 생기면 예시는 자동으로도 숨겨져요. (숨김 ${hid}/${all.length})</p>
+      <div class="pf-btns"><button class="danger-btn" data-samples-all="hide">예시 모두 숨기기</button><button class="ghost" data-samples-all="show">모두 다시 보이기</button></div>` +
+      all.map(x => `
+      <article class="msg-item member">
+        <header><b>${esc(x.name)} <span class="hint">${x.kind === "creator" ? "크리에이터" : "편집자"} 예시</span>${hiddenSamples.has(x.id) ? ' <b class="bad-txt">숨김</b>' : ""}</b></header>
+        <div class="pf-btns">${hiddenSamples.has(x.id)
+          ? `<button class="ghost" data-sample-show="${esc(x.id)}">다시 보이기</button>`
+          : `<button class="danger-btn" data-sample-hide="${esc(x.id)}">숨기기</button>`}</div>
+      </article>`).join("");
+  }
   if (aTab === "reqs") el.innerHTML = reqs.length ? [...reqs].sort(byNew).map(r => `
     <article class="msg-item">
       <header><b>${platBadge(r.platform)} ${esc(r.name)} ${r.open === false ? '<span class="sample">마감</span>' : ""}</b><time>${timeText(r.createdAt)}</time></header>
@@ -830,6 +844,14 @@ document.getElementById("admin-body").addEventListener("click", async e => {
     if (d.ban) await upd(d.ban, { banned: true });
     else if (d.unban) await upd(d.unban, { banned: false });
     else if (d.unverify) await upd(d.unverify, { verified: false });
+    else if (d.sampleHide || d.sampleShow || d.samplesAll) {
+      const next = new Set(hiddenSamples), all = [...SAMPLE_CREATORS, ...SAMPLE_EDITORS].map(x => x.id);
+      if (d.sampleHide) next.add(d.sampleHide);
+      if (d.sampleShow) next.delete(d.sampleShow);
+      if (d.samplesAll === "hide") all.forEach(id => next.add(id));
+      if (d.samplesAll === "show") next.clear();
+      await saveHiddenSamples(next);
+    }
     else if (d.approve) { await upd(d.approve, { verified: true }); await fb.deleteDoc(fb.doc(fb.db, "verifyRequests", d.approve)); }
     else if (d.answer) {
       const text = document.querySelector(`[data-answer-for="${d.answer}"]`).value.trim();
@@ -842,6 +864,11 @@ document.getElementById("admin-body").addEventListener("click", async e => {
     }
   } catch (err) { showBanner(errText(err, "처리하지 못했어요.")); window.scrollTo(0, 0); }
 });
+
+async function saveHiddenSamples(set) {
+  await fb.setDoc(fb.doc(fb.db, "settings", "site"), { hiddenSamples: [...set] }, { merge: true });
+  hiddenSamples = new Set(set); refreshAll();
+}
 
 // ===== 프로필 공유 링크 =====
 const profileUrl = (kind, id) => location.href.split("#")[0] + `#p/${kind}/${id}`;
@@ -1016,6 +1043,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-mine]")) { const m = me(); return m && openProfile(m.kind, m.uid); }
   if (e.target.closest("[data-edit]")) return editProfile(), window.scrollTo(0, 0);
   if (e.target.closest("#delete-account")) return deleteAccount();
+  const hs = e.target.closest("[data-hide-sample]");
+  if (hs && isAdmin) { const next = new Set(hiddenSamples); next.add(hs.dataset.hideSample); saveHiddenSamples(next).then(() => go(cur.from)).catch(err => showBanner(errText(err, "숨기지 못했어요."))); return; }
   if (e.target.closest("#verify-req")) return requestVerify();
   if (e.target.closest("[data-copy-link]")) return copyLink(e.target.closest("[data-copy-link]"), profileUrl(cur.kind, cur.id));
   const rv = e.target.closest("[data-review]"); if (rv) return openReview(rv.dataset.review);
@@ -1130,12 +1159,13 @@ function renderHome() {
     `<button data-home-cat="${c}" data-c="${c}"><b>${c}</b><small>${CAT_DESC[c]}${count(c) ? ` · ${count(c)}명` : ""}</small></button>`).join("");
   // 실제 회원 먼저, 그다음 정기 작업 원하는 사람
   const pick = arr => [...arr].sort((a, b) => (a.sample - b.sample) || (b.regular - a.regular)).slice(0, 4);
-  document.getElementById("home-creators").innerHTML = pick(creators).map(c => `
+  const emptyMini = who => `<p class="empty">아직 등록된 ${who}가 없어요. 첫 번째로 프로필을 올려 보세요!</p>`;
+  document.getElementById("home-creators").innerHTML = !creators.length ? emptyMini("스트리머") : pick(creators).map(c => `
     <button class="mini" data-mini="creator" data-id="${esc(c.id)}">
       ${avHtml(c)}
       <div><b>${esc(c.name)}</b><span>${platBadge(c.platform)}${c.vtuber ? ' <span class="vt">버튜버</span>' : ""} ${esc(c.cat)} · ${esc(c.game || "방송 미정")}</span>${c.need?.length ? tagHtml(c.need) : ""}</div>
     </button>`).join("");
-  document.getElementById("home-editors").innerHTML = pick(editors).map(e => `
+  document.getElementById("home-editors").innerHTML = !editors.length ? emptyMini("편집자") : pick(editors).map(e => `
     <button class="mini" data-mini="editor" data-id="${esc(e.id)}">
       ${avHtml(e)}
       <div><b>${esc(e.name)} <span class="role">${esc(e.type)}</span></b><span>${esc(e.one || e.note || "")}</span><span>${(e.price || 0).toLocaleString()}원부터</span></div>
@@ -1188,6 +1218,9 @@ function showBanner(text) { banner.textContent = text; banner.hidden = !text; }
         : "데이터베이스에 연결하지 못했어요. Firebase 콘솔에서 Firestore 데이터베이스를 만들었는지 확인해 주세요.");
     });
   fb.onSnapshot(fb.collection(fb.db, "requests"), snap => { reqs = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderReqs(); renderAdmin(); }, err => console.warn("의뢰", err));
+  fb.onSnapshot(fb.doc(fb.db, "settings", "site"), snap => {
+    hiddenSamples = new Set((snap.exists() && snap.data().hiddenSamples) || []); refreshAll();
+  }, err => console.warn("사이트 설정", err));
   fb.onSnapshot(fb.collection(fb.db, "reviews"), snap => { reviews = snap.docs.map(d => ({ id: d.id, ...d.data() })); refreshAll(); }, err => console.warn("후기", err));
   // 로그인 상태가 바뀔 때
   fb.onAuthStateChanged(fb.auth, async u => {

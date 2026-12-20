@@ -1,5 +1,5 @@
 // 버전: index.html, style.css, script.js 세 파일을 바꿀 때마다 같은 숫자로 올려요.
-const APP_VERSION = "2026.12.20-6";
+const APP_VERSION = "2026.12.20-7";
 // ===== 이메일 알림 (EmailJS) =====
 // EmailJS에서 받은 값 세 개를 넣으면, 문의·신고가 들어올 때 cutonkr@gmail.com으로 메일이 와요.
 // 비어 있으면 메일은 보내지 않고 사이트는 그대로 동작해요.
@@ -759,17 +759,19 @@ async function requestVerify() {
 }
 
 // ===== 관리자 =====
-let isAdmin = false, aTab = "reports", adm = { reports: [], asks: [], verify: [] }, stopAdmin = [];
+let isAdmin = false, aTab = "visits", adm = { reports: [], asks: [], verify: [], stats: [] }, stopAdmin = [];
 async function checkAdmin() {
   stopAdmin.forEach(f => f()); stopAdmin = []; isAdmin = false;
   if (!user || !fb) return renderNav();
   try { isAdmin = (await fb.getDoc(fb.doc(fb.db, "admins", user.uid))).exists(); } catch (e) { isAdmin = false; }
+  // 관리자가 쓰는 브라우저는 방문자 수에서 빼요 (로그아웃해도 이 브라우저에서는 계속 빠짐)
+  if (isAdmin) { try { localStorage.setItem("cuton-no-count", "1"); } catch (e) {} }
   try { verifyPending = (await fb.getDoc(fb.doc(fb.db, "verifyRequests", user.uid))).exists(); } catch (e) { verifyPending = false; }
   renderNav();
   if (!isAdmin) return;
   const watch = (name, key) => stopAdmin.push(fb.onSnapshot(fb.collection(fb.db, name),
     snap => { adm[key] = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAdmin(); renderNav(); }, err => console.warn(name, err)));
-  watch("reports", "reports"); watch("inquiries", "asks"); watch("verifyRequests", "verify");
+  watch("reports", "reports"); watch("inquiries", "asks"); watch("verifyRequests", "verify"); watch("stats", "stats");
 }
 const pname = id => dbProfiles[id]?.name || "(탈퇴한 회원)";
 const plink = id => dbProfiles[id] ? `<button class="linkish" data-mini="${esc(dbProfiles[id].kind)}" data-id="${esc(id)}">${esc(pname(id))}</button>` : esc(pname(id));
@@ -779,7 +781,7 @@ function renderAdmin() {
   document.querySelectorAll("[data-atab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.atab === aTab));
   const counts = { reports: adm.reports.length, asks: adm.asks.filter(a => !a.answer).length, verify: adm.verify.length };
   document.querySelectorAll("[data-atab]").forEach(b => {
-    const base = { reports: "신고", asks: "문의", verify: "채널 인증", members: "회원", reqs: "의뢰", samples: "예시 프로필" }[b.dataset.atab];
+    const base = { reports: "신고", asks: "문의", verify: "채널 인증", members: "회원", reqs: "의뢰", samples: "예시 프로필", visits: "방문자" }[b.dataset.atab];
     b.textContent = counts[b.dataset.atab] ? `${base} ${counts[b.dataset.atab]}` : base;
   });
   const empty = t => `<p class="empty">${t}</p>`;
@@ -820,6 +822,24 @@ function renderAdmin() {
           <button class="danger-btn" data-adel="profiles" data-id="${esc(id)}">프로필 삭제</button>
         </div>
       </article>`).join("") : empty("아직 회원이 없어요.");
+  }
+  if (aTab === "visits") {
+    const map = Object.fromEntries(adm.stats.map(d => [d.id, d.count || 0]));
+    const day = n => kstDay(-n), sum = n => Array.from({ length: n }, (_, i) => map[day(i)] || 0).reduce((a, b) => a + b, 0);
+    const total = adm.stats.reduce((a, d) => a + (d.count || 0), 0);
+    const days = Array.from({ length: 14 }, (_, i) => day(13 - i)), max = Math.max(1, ...days.map(d => map[d] || 0));
+    el.innerHTML = `
+      <div class="visit-nums">
+        <div><small>오늘</small><b>${(map[day(0)] || 0).toLocaleString()}</b></div>
+        <div><small>어제</small><b>${(map[day(1)] || 0).toLocaleString()}</b></div>
+        <div><small>최근 7일</small><b>${sum(7).toLocaleString()}</b></div>
+        <div><small>최근 30일</small><b>${sum(30).toLocaleString()}</b></div>
+        <div><small>전체</small><b>${total.toLocaleString()}</b></div>
+      </div>
+      <div class="visit-chart" role="img" aria-label="최근 14일 방문자 수">
+        ${days.map(d => `<div class="vc-col" title="${d}: ${map[d] || 0}명"><span class="vc-n">${map[d] || ""}</span><i style="height:${Math.round((map[d] || 0) / max * 100)}%"></i><small>${Number(d.slice(8))}일</small></div>`).join("")}
+      </div>
+      <p class="hint">브라우저 창을 새로 열어 들어온 횟수를 세요. 새로고침은 다시 세지 않고, 관리자가 쓰는 브라우저는 빼고 셉니다. 날짜는 한국 시간 기준이에요.</p>`;
   }
   if (aTab === "samples") {
     const all = [...SAMPLE_CREATORS, ...SAMPLE_EDITORS], hid = all.filter(x => hiddenSamples.has(x.id)).length;
@@ -873,6 +893,20 @@ document.getElementById("admin-body").addEventListener("click", async e => {
 async function saveHiddenSamples(set) {
   await fb.setDoc(fb.doc(fb.db, "settings", "site"), { hiddenSamples: [...set] }, { merge: true });
   hiddenSamples = new Set(set); refreshAll();
+}
+
+// ===== 방문자 수 세기 (숫자만 저장, 개인정보 없음) =====
+const kstDay = (offset = 0) => new Date(Date.now() + 9 * 3600e3 + offset * 86400e3).toISOString().slice(0, 10);
+let visitDone = false;
+async function countVisit() {
+  if (visitDone || !fb) return;
+  visitDone = true;
+  try {
+    if (isAdmin || localStorage.getItem("cuton-no-count") === "1") return; // 관리자는 빼기
+    if (sessionStorage.getItem("cuton-visited")) return;                  // 같은 창에서 새로고침은 한 번만
+    sessionStorage.setItem("cuton-visited", "1");
+    await fb.setDoc(fb.doc(fb.db, "stats", kstDay()), { count: fb.increment(1) }, { merge: true });
+  } catch (e) { console.warn("방문자 수를 세지 못했어요", e); }
 }
 
 // ===== 프로필 공유 링크 =====
@@ -1199,7 +1233,7 @@ function showBanner(text) { banner.textContent = text; banner.hidden = !text; }
       deleteUser: auth.deleteUser, reauthenticateWithPopup: auth.reauthenticateWithPopup,
       db: store.getFirestore(fbApp), doc: store.doc, collection: store.collection, setDoc: store.setDoc, addDoc: store.addDoc,
       onSnapshot: store.onSnapshot, query: store.query, where: store.where, serverTimestamp: store.serverTimestamp,
-      getDocs: store.getDocs, deleteDoc: store.deleteDoc, getDoc: store.getDoc, updateDoc: store.updateDoc
+      getDocs: store.getDocs, deleteDoc: store.deleteDoc, getDoc: store.getDoc, updateDoc: store.updateDoc, increment: store.increment
     };
   } catch (err) {
     fbError = "Firebase를 불러오지 못했어요. 이 컴퓨터에서 www.gstatic.com이 막혀 있을 수 있어요.";
@@ -1230,7 +1264,7 @@ function showBanner(text) { banner.textContent = text; banner.hidden = !text; }
   // 로그인 상태가 바뀔 때
   fb.onAuthStateChanged(fb.auth, async u => {
     user = u;
-    watchInbox(); watchAsks(); checkAdmin();
+    watchInbox(); watchAsks(); await checkAdmin(); countVisit();
     refreshAll();
     if (u && !document.getElementById("login").hidden) {
       // 로그인 직후: 프로필이 있으면 내 프로필로, 없으면 프로필 만들기로

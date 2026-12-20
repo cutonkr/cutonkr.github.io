@@ -664,7 +664,7 @@ main{max-width:var(--wrap)}
 }
 
 /* ===== 버전 표시 (파일을 바꿀 때마다 세 파일 모두 같은 숫자로 올려요) ===== */
-:root{--cuton-version:"2026.12.20-5"}
+:root{--cuton-version:"2026.12.20-6"}
 .ver{font-size:12px;color:var(--sub);padding:3px 10px;border-radius:999px;background:var(--white);border:1px solid var(--line)}
 .ver.ok{color:#137A4D;border-color:#9ADBB9;background:#F3FCF7}
 .ver.bad{color:#B0302A;border-color:#E8A9A9;background:#FFF6F6;font-weight:700}
@@ -677,3 +677,77 @@ main{max-width:var(--wrap)}
 .top .top-menu button:focus-visible{outline:none;color:var(--accent);border-bottom-color:var(--accent)}
 .top .top-menu button[aria-current]{color:var(--accent);border-bottom-color:var(--accent)}
 @media (max-width:760px){.ed .name{font-size:16px}}
+
+/* ===== 컷온이 ===== */
+.hero-mascot{position:absolute;right:28px;bottom:-4px;width:min(32%,250px);height:auto;z-index:1;filter:drop-shadow(0 10px 18px rgba(22,33,62,.25))}
+.home-top .hero>*:not(.hero-mascot){max-width:66%}
+.empty-box{display:flex;align-items:center;gap:16px;padding:18px 20px;background:var(--white);border:1px dashed var(--line);border-radius:10px;color:var(--sub);grid-column:1/-1}
+.empty-box img{flex:none}
+.empty-box p{margin:0}
+@media (max-width:760px){
+  .hero-mascot{width:96px;right:6px;top:6px;bottom:auto}
+  .home-top .hero>*:not(.hero-mascot){max-width:none}
+  .home-top .hero h1{padding-right:88px}
+  .empty-box{padding:14px;gap:12px;font-size:14px}
+  .empty-box img{width:60px;height:60px}
+}
+@media (max-width:760px){
+  .hero-mascot{width:86px;right:8px;top:8px}
+  .home-top .hero h1{padding-right:82px}
+  .home-top .hero .lead{padding-right:70px}
+}
+
+/* 컷온이가 보라 배경에 묻히지 않게: 노란 원을 컷온이 뒤로 + 흰 테두리 */
+.home-top .hero::after{width:300px;height:300px;right:2px;top:auto;bottom:-34px;left:auto}
+.home-top .hero::before{right:auto;left:46%;bottom:-120px;width:200px;height:200px}
+.hero-mascot{right:28px;bottom:2px;width:min(30%,240px);
+  filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 10px 14px rgba(22,33,62,.3))}
+@media (max-width:760px){
+  .home-top .hero::after{width:104px;height:104px;right:0;top:0;bottom:auto}
+  .hero-mascot{width:86px;right:8px;top:8px;bottom:auto;
+    filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+}
+.home-top .hero::before{left:auto;right:-70px;top:-80px;bottom:auto;width:190px;height:190px}
+
+.home-top .hero::before,.home-top .hero::after{display:none}
+.home-top .hero{background:linear-gradient(160deg,#5A50EC,#4338CA)}
+.home-top .hero .film{position:absolute;right:-160px;bottom:40px;width:900px;height:200px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22900%22 height=%22200%22 viewBox=%220 0 900 200%22%3E%3Crect width=%22900%22 height=%22200%22 fill=%22%2316213E%22 fill-opacity=%22.55%22/%3E%0A%3Cg fill=%22%23ffffff%22 fill-opacity=%22.22%22%3E%3Crect x=%2212%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%2212%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%2246%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%2246%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%2280%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%2280%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22114%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22114%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22148%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22148%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22182%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22182%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22216%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22216%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22250%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22250%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22284%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22284%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22318%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22318%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22352%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22352%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22386%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22386%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22420%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22420%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22454%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22454%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22488%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22488%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22522%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22522%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22556%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22556%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22590%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22590%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22624%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22624%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22658%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22658%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22692%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22692%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22726%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22726%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22760%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22760%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22794%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22794%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22828%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22828%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22862%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22862%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22896%22 y=%2212%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%22896%22 y=%22172%22 width=%2218%22 height=%2216%22 rx=%223%22/%3E%3C/g%3E%0A%3Cg fill=%22%23ffffff%22 fill-opacity=%22.09%22%3E%3Crect x=%2220%22 y=%2244%22 width=%22160%22 height=%22112%22 rx=%228%22/%3E%3Crect x=%22196%22 y=%2244%22 width=%22160%22 height=%22112%22 rx=%228%22/%3E%3Crect x=%22372%22 y=%2244%22 width=%22160%22 height=%22112%22 rx=%228%22/%3E%3Crect x=%22548%22 y=%2244%22 width=%22160%22 height=%22112%22 rx=%228%22/%3E%3Crect x=%22724%22 y=%2244%22 width=%22160%22 height=%22112%22 rx=%228%22/%3E%3Crect x=%22900%22 y=%2244%22 width=%22160%22 height=%22112%22 rx=%228%22/%3E%3C/g%3E%3C/svg%3E") no-repeat center/100% 100%;transform:rotate(-14deg);z-index:0}.home-top .hero .film{right:-300px;bottom:30px}
+.home-top .hero .film{right:-200px;bottom:24px;width:760px}
+.home-top .hero .film{right:-250px;bottom:20px;width:700px}
+
+.home-top .hero{background:linear-gradient(150deg,#F3F1FF,#DEDAFB)}
+
+.home-top .hero h1{color:#16213E}
+.home-top .hero .lead{color:#3A4256}
+.home-top .hero .cta{background:#4F46E5;color:#fff}
+.home-top .hero .cta:hover{background:#3F37C9;color:#fff}
+.home-top .hero .ghost{border-color:#16213E;color:#16213E}
+.home-top .hero .ghost:hover{background:#16213E;color:#fff}
+
+/* 필름을 더 길게: 컷온이 뒤로 길게 대각선 */
+.home-top .hero .film{width:1100px;height:190px;right:-330px;bottom:96px;transform:rotate(-20deg)}
+
+
+/* 필름을 길게: 소개 박스 아래쪽을 가로지르는 긴 필름 띠 */
+.home-top .hero{padding-bottom:150px;overflow:hidden}
+.home-top .hero .film{left:-60px;right:-60px;width:auto;height:110px;bottom:4px;top:auto;
+  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22176%22 height=%22110%22 viewBox=%220 0 176 110%22%3E%3Crect width=%22176%22 height=%22110%22 fill=%22%2316213E%22 fill-opacity=%22.62%22/%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.55%22%3E%3Crect x=%2210%22 y=%228%22 width=%2216%22 height=%2212%22 rx=%223%22/%3E%3Crect x=%2254%22 y=%228%22 width=%2216%22 height=%2212%22 rx=%223%22/%3E%3Crect x=%2298%22 y=%228%22 width=%2216%22 height=%2212%22 rx=%223%22/%3E%3Crect x=%22142%22 y=%228%22 width=%2216%22 height=%2212%22 rx=%223%22/%3E%3Crect x=%2210%22 y=%2290%22 width=%2216%22 height=%2212%22 rx=%223%22/%3E%3Crect x=%2254%22 y=%2290%22 width=%2216%22 height=%2212%22 rx=%223%22/%3E%3Crect x=%2298%22 y=%2290%22 width=%2216%22 height=%2212%22 rx=%223%22/%3E%3Crect x=%22142%22 y=%2290%22 width=%2216%22 height=%2212%22 rx=%223%22/%3E%3C/g%3E%3Crect x=%228%22 y=%2228%22 width=%22160%22 height=%2254%22 rx=%226%22 fill=%22%23fff%22 fill-opacity=%22.16%22/%3E%3C/svg%3E") repeat-x left center / auto 110px;transform:rotate(-3.5deg);transform-origin:center}
+.hero-mascot{bottom:46px;right:46px;width:min(28%,230px)}
+@media (max-width:760px){
+  .home-top .hero{padding-bottom:84px}
+  .home-top .hero .film{height:60px;bottom:6px;background-size:auto 60px}
+  .hero-mascot{top:8px;bottom:auto}
+}
+.home-top .hero .film{max-width:none}
+.home-top .hero{padding-bottom:118px}
+.home-top .hero .film{height:92px;background-size:auto 92px;bottom:2px}
+.hero-mascot{bottom:30px}
+@media (max-width:760px){
+  .home-top .hero{padding-bottom:78px}
+  .home-top .hero .film{height:56px;background-size:auto 56px;bottom:4px}
+  .hero-mascot{width:86px;right:8px;top:8px;bottom:auto}
+}
+.side-panel{justify-content:center}
+.quick{margin-top:6px}
+/* 메인 미리보기 카드의 편집 분야 라벨이 긴 막대로 보이던 문제 수정 */
+.mini b .role{display:inline-block;width:auto}

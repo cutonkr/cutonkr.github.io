@@ -664,7 +664,16 @@ main{max-width:var(--wrap)}
 }
 
 /* ===== 버전 표시 (파일을 바꿀 때마다 세 파일 모두 같은 숫자로 올려요) ===== */
-:root{--cuton-version:"2026.12.20-3"}
+:root{--cuton-version:"2026.12.20-4"}
 .ver{font-size:12px;color:var(--sub);padding:3px 10px;border-radius:999px;background:var(--white);border:1px solid var(--line)}
 .ver.ok{color:#137A4D;border-color:#9ADBB9;background:#F3FCF7}
 .ver.bad{color:#B0302A;border-color:#E8A9A9;background:#FFF6F6;font-weight:700}
+
+/* ===== 이름과 분야 구분 + 지금 보는 메뉴 표시 ===== */
+.ed .name{font-size:18px;font-weight:800}
+.role{display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);background:#EEEDFD;padding:2px 9px;border-radius:6px;white-space:nowrap;vertical-align:middle}
+.mini b .role{font-size:11.5px;padding:1px 7px;margin-left:2px}
+.pf-head h2 .role{font-size:14px;padding:3px 10px}
+.top .top-menu button:focus-visible{outline:none;color:var(--accent);border-bottom-color:var(--accent)}
+.top .top-menu button[aria-current]{color:var(--accent);border-bottom-color:var(--accent)}
+@media (max-width:760px){.ed .name{font-size:16px}}

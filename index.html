@@ -6,6 +6,7 @@
   <title>CUT:ON · 스트리머와 편집자를 잇는 곳</title>
   <meta name="description" content="치지직, SOOP, 유튜브 스트리머와 영상 편집자를 이어 주는 곳. 편집자를 찾고, 의뢰를 올리고, 함께할 스트리머에게 먼저 제안하세요.">
   <meta name="theme-color" content="#4F46E5">
+  <meta name="cuton-version" content="2026.12.20-2">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CUT:ON">
   <meta property="og:title" content="CUT:ON · 스트리머와 편집자를 잇는 곳">
@@ -14,7 +15,7 @@
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='900' fill='white' text-anchor='middle'%3EON%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=2026121903">
+  <link rel="stylesheet" href="style.css?v=2026122002">
 </head>
 <body>
 <header class="top">
@@ -115,6 +116,7 @@
     <div class="tools">
       <input type="search" id="q-editors" placeholder="이름, 방송 카테고리, 작업 내용으로 검색">
       <label class="chk"><input type="checkbox" id="r-editors">정기 의뢰 가능만</label>
+      <label class="chk"><input type="checkbox" id="v-editors">버튜버 작업 가능만</label>
     </div>
     <div class="chips" id="chips-editors"></div>
     <div class="list" id="list-editors"></div>
@@ -128,6 +130,7 @@
       <input type="search" id="q-creators" placeholder="이름, 방송 카테고리, 게임 이름으로 검색">
       <select id="p-creators" aria-label="방송 플랫폼"><option value="">모든 플랫폼</option></select>
       <label class="chk"><input type="checkbox" id="r-creators">정기 편집자 구함만</label>
+      <label class="chk"><input type="checkbox" id="v-creators">버튜버만</label>
     </div>
     <div class="chips" id="chips-creators"></div>
     <div class="list" id="list-creators"></div>
@@ -188,7 +191,7 @@
     <div class="tools">
       <input type="search" id="q-reqs" placeholder="채널 이름, 게임, 요청 내용으로 검색">
       <select id="p-reqs" aria-label="방송 플랫폼"><option value="">모든 플랫폼</option></select>
-      <select id="t-reqs" aria-label="편집 종류"><option value="">모든 편집 종류</option><option>영상 편집</option><option>썸네일·디자인</option><option>자막</option><option>방송 꾸미기</option></select>
+      <select id="t-reqs" aria-label="편집 종류"><option value="">모든 편집 종류</option><option>영상 편집</option><option>썸네일·디자인</option><option>자막</option><option>방송 꾸미기</option><option>버튜버 모델·리깅</option></select>
       <label class="chk"><input type="checkbox" id="r-reqs">정기 의뢰만</label>
       <label class="chk"><input type="checkbox" id="c-reqs">마감된 의뢰도 보기</label>
     </div>
@@ -467,7 +470,7 @@
       <label>편집 종류
         <select name="type" required>
           <option value="">선택하세요</option>
-          <option>영상 편집</option><option>썸네일·디자인</option><option>자막</option><option>방송 꾸미기</option>
+          <option>영상 편집</option><option>썸네일·디자인</option><option>자막</option><option>방송 꾸미기</option><option>버튜버 모델·리깅</option>
         </select>
       </label>
       <fieldset>
@@ -494,6 +497,7 @@
   <button type="button" data-go="privacy"><b>개인정보 처리방침</b></button>
   <span>문의: <mark class="fill">[연락용 이메일]</mark></span>
   <button type="button" id="foot-withdraw" data-withdraw-go hidden>회원 탈퇴</button>
+  <span class="ver" id="ver" title="index.html, style.css, script.js 세 파일의 버전">버전 2026.12.20-2 · script.js 확인 안 됨</span>
 </footer>
 
 <dialog id="dlg">
@@ -525,6 +529,6 @@
   </div>
 </dialog>
 
-<script src="script.js?v=2026121903"></script>
+<script src="script.js?v=2026122002"></script>
 </body>
 </html>

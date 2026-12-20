@@ -1,3 +1,5 @@
+// 버전: index.html, style.css, script.js 세 파일을 바꿀 때마다 같은 숫자로 올려요.
+const APP_VERSION = "2026.12.20-2";
 // CUT:ON — Firebase(Google 로그인 + Firestore)로 프로필과 연락을 저장합니다.
 // 예시 프로필은 사이트가 비어 보이지 않도록 넣어 둔 것이고, 실제 회원이 가입하면 앞쪽에 나옵니다.
 const PLATFORMS = ["치지직", "SOOP", "트위치", "유튜브", "기타"];
@@ -31,6 +33,10 @@ const SAMPLE_CREATORS = [
     url: "https://chzzk.naver.com/", one: "자취 요리 방송",
     intro: "냉장고 재료로 만드는 간단 요리 방송입니다.", traits: ["요리", "자취"],
     pros: ["쇼츠로 자르기 좋은 짧은 레시피"], schedule: "주 2회", videos: [] },
+  { name: "루나빛", platform: "치지직", vtuber: true, cat: "게임", game: "공포 게임·노래", viewers: 430, regular: true, need: ["클립", "쇼츠", "방송 꾸미기"],
+    url: "https://chzzk.naver.com/", one: "공포 게임 하는 달토끼 버튜버",
+    intro: "Live2D 모델로 방송하는 버튜버예요. 공포 게임 리액션과 노래 클립을 함께 만들 편집자를 찾아요.", traits: ["버튜버", "공포 게임", "노래"],
+    pros: ["리액션이 커서 클립 소스가 많음"], schedule: "주 4회 오후 9시", videos: [] },
   { name: "밤하늘", platform: "치지직", cat: "게임", game: "FPS·배틀로얄", viewers: 670, regular: true, need: ["쇼츠", "하이라이트"],
     url: "https://chzzk.naver.com/", one: "새벽 배그·발로란트",
     intro: "새벽 시간대 FPS 게임 방송입니다.", traits: ["FPS", "새벽 방송"],
@@ -50,7 +56,10 @@ const SAMPLE_EDITORS = [
   { name: "도윤", type: "자막", cats: ["토크", "먹방·요리"], note: "예능 자막, 오탈자 검수", price: 40000, regular: true,
     one: "자막 전문", intro: "말자막과 예능 자막을 정확하게 넣습니다.", traits: ["말자막", "예능 자막"],
     pros: ["오탈자 검수 포함"], tools: "브루, 프리미어 프로", days: "1~2일", videos: [] },
-  { name: "지우", type: "방송 꾸미기", cats: ["음악", "게임"], note: "오버레이·알림창·이모티콘", price: 100000, regular: false,
+  { name: "모모", type: "버튜버 모델·리깅", vtuberOk: true, cats: ["게임", "음악"], note: "Live2D 모델 제작·리깅", price: 300000, regular: false,
+    one: "버튜버 Live2D 모델 작가", intro: "캐릭터 원화부터 Live2D 리깅까지 한 번에 작업해요.", traits: ["Live2D", "리깅", "캐릭터 원화"],
+    pros: ["표정 20종 이상 기본 제공"], tools: "Live2D Cubism, 클립 스튜디오", days: "3~4주", videos: [] },
+  { name: "지우", type: "방송 꾸미기", vtuberOk: true, cats: ["음악", "게임"], note: "오버레이·알림창·이모티콘", price: 100000, regular: false,
     one: "방송 화면 디자이너", intro: "오버레이, 후원 알림창, 이모티콘을 만듭니다.", traits: ["오버레이", "알림창", "이모티콘"],
     pros: ["OBS 적용까지 도와드림"], tools: "포토샵, 애프터 이펙트", days: "3~5일", videos: [] },
   { name: "예린", type: "영상 편집", cats: ["토크", "음악"], note: "토크·노래 방송 하이라이트", price: 70000, regular: true,
@@ -129,7 +138,8 @@ const avColor = n => AV[[...String(n)].reduce((a, ch) => a + ch.charCodeAt(0), 0
 const avHtml = (p, id = "") => p.photo
   ? `<div class="av has-photo"${id ? ` id="${id}"` : ""}><img src="${esc(p.photo)}" alt="${esc(p.name)} 프로필 사진"></div>`
   : `<div class="av"${id ? ` id="${id}"` : ""} style="background:${avColor(p.name)}">${esc(String(p.name || "?")[0])}</div>`;
-const marks = (kind, p) => `${p.verified ? ' <span class="verified" title="운영자가 방송 채널 주인임을 확인했어요">✓ 채널 인증</span>' : ""}${isMine(kind, p.id) ? ' <span class="mine">내 프로필</span>' : ""}${p.sample ? ' <span class="sample">예시</span>' : ""}${starHtml(p.id)}`;
+const vtBadge = (kind, p) => kind === "creator" ? (p.vtuber ? ' <span class="vt">버튜버</span>' : "") : (p.vtuberOk ? ' <span class="vt">버튜버 OK</span>' : "");
+const marks = (kind, p) => `${vtBadge(kind, p)}${p.verified ? ' <span class="verified" title="운영자가 방송 채널 주인임을 확인했어요">✓ 채널 인증</span>' : ""}${isMine(kind, p.id) ? ' <span class="mine">내 프로필</span>' : ""}${p.sample ? ' <span class="sample">예시</span>' : ""}${starHtml(p.id)}`;
 let reviews = [];
 const reviewsOf = id => reviews.filter(r => r.to === id);
 function starHtml(id) {
@@ -181,7 +191,9 @@ const editorCard = e => `
 // ===== 검색 + 카테고리 + 플랫폼 + 정기 필터 =====
 const redraw = {}, setFilter = {};
 function setupBrowse(id, data, catKey, card) {
-  const st = { cat: "전체", q: "", reg: false, plat: "" };
+  const st = { cat: "전체", q: "", reg: false, plat: "", vt: false };
+  const vtBox = document.getElementById("v-" + id);
+  if (vtBox) vtBox.addEventListener("change", e => { st.vt = e.target.checked; draw(); });
   const platSel = document.getElementById("p-" + id);
   if (platSel) { platSel.innerHTML += PLATFORMS.map(p => `<option>${p}</option>`).join(""); platSel.addEventListener("change", e => { st.plat = e.target.value; draw(); }); }
   const chips = document.getElementById("chips-" + id);
@@ -193,8 +205,9 @@ function setupBrowse(id, data, catKey, card) {
     const items = data.filter(d =>
       (st.cat === "전체" || d[catKey] === st.cat) &&
       (!st.reg || d.regular) &&
+      (!st.vt || d.vtuber || d.vtuberOk) &&
       (!st.plat || d.platform === st.plat) &&
-      (!q || [d.name, d.platform, d.cat, d.game, d.type, d.note, d.one, d.intro, ...(d.cats || []), ...(d.need || []), ...(d.traits || [])]
+      (!q || [d.vtuber || d.vtuberOk ? "버튜버 vtuber" : "", d.name, d.platform, d.cat, d.game, d.type, d.note, d.one, d.intro, ...(d.cats || []), ...(d.need || []), ...(d.traits || [])]
         .join(" ").toLowerCase().includes(q)));
     list.innerHTML = items.length ? items.map(card).join("") : '<p class="empty">조건에 맞는 결과가 없습니다. 검색어나 필터를 바꿔 보세요.</p>';
   };
@@ -202,8 +215,9 @@ function setupBrowse(id, data, catKey, card) {
   document.getElementById("q-" + id).addEventListener("input", e => { st.q = e.target.value; draw(); });
   document.getElementById("r-" + id).addEventListener("change", e => { st.reg = e.target.checked; draw(); });
   redraw[id] = draw;
-  setFilter[id] = (cat, q, plat) => {
-    st.cat = cat || "전체"; st.q = q || ""; st.plat = plat || "";
+  setFilter[id] = (cat, q, plat, vt) => {
+    st.cat = cat || "전체"; st.q = q || ""; st.plat = plat || ""; st.vt = !!vt;
+    if (vtBox) vtBox.checked = st.vt;
     if (platSel) platSel.value = st.plat;
     document.getElementById("q-" + id).value = st.q;
     draw();
@@ -237,8 +251,8 @@ function showProfile() {
   if (!p) { profile.innerHTML = `<button class="back" data-back>← 목록으로</button><p class="empty">이 프로필을 찾을 수 없어요. 삭제되었을 수 있어요.</p>`; return; }
   const { kind } = cur, isC = kind === "creator", mine = isMine(kind, p.id);
   const facts = isC
-    ? [["방송 플랫폼", p.platform], ["방송 카테고리", p.cat], ["주로 하는 방송", p.game || "미정"], ["평균 시청자", (p.viewers || 0).toLocaleString() + "명"], ["방송 시간", p.schedule || "미정"]]
-    : [["편집 분야", p.type], ["가격", (p.price || 0).toLocaleString() + "원부터"], ["작업 기간", p.days || "협의"], ["사용 프로그램", p.tools || "-"]];
+    ? [["방송 플랫폼", p.platform], ["방송 카테고리", p.cat + (p.vtuber ? " · 버튜버" : "")], ["주로 하는 방송", p.game || "미정"], ["평균 시청자", (p.viewers || 0).toLocaleString() + "명"], ["방송 시간", p.schedule || "미정"]]
+    : [["편집 분야", p.type + (p.vtuberOk ? " · 버튜버 OK" : "")], ["가격", (p.price || 0).toLocaleString() + "원부터"], ["작업 기간", p.days || "협의"], ["사용 프로그램", p.tools || "-"]];
   const sec = (title, body) => `<section class="pf-sec"><h3>${title}</h3>${body}</section>`;
   const empty = `<p class="pf-empty">아직 적지 않았어요.</p>`;
   profile.innerHTML = `
@@ -269,7 +283,7 @@ function showProfile() {
 }
 
 const CATS = ["게임", "토크", "음악", "스포츠", "먹방·요리", "기타"];
-const TYPES = ["영상 편집", "썸네일·디자인", "자막", "방송 꾸미기"];
+const TYPES = ["영상 편집", "썸네일·디자인", "자막", "방송 꾸미기", "버튜버 모델·리깅"];
 const opts = (arr, v) => arr.map(x => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("");
 const blankProfile = (kind, name) => kind === "creator"
   ? { kind, name, platform: "치지직", cat: "게임", game: "", viewers: 0, regular: false, need: [], url: "", one: "", intro: "", traits: [], pros: [], schedule: "", videos: [], photo: "" }
@@ -296,7 +310,7 @@ function editProfile() {
             <label class="ghost file-btn">사진 선택<input type="file" id="pf-file" accept="image/*"></label>
             <button type="button" class="ghost" data-photo-del ${p.photo ? "" : "hidden"}>사진 빼기</button>
           </div>
-          <span class="hint">가운데를 정사각형으로 잘라서 넣어요.</span>
+          <span class="hint">${isC ? "방송 화면이나 캐릭터 사진" : "작업물 대표 이미지나 내 로고"}을 넣으면 어떤 사람인지 한눈에 알 수 있어요. 가운데를 정사각형으로 잘라서 넣어요.</span>
         </div>
       </div>
       <label>이름<input name="name" value="${esc(p.name)}" required maxlength="30"></label>
@@ -317,6 +331,7 @@ function editProfile() {
       <label>특징 <span class="hint">쉼표(,)로 구분</span><input name="traits" value="${esc((p.traits || []).join(", "))}"></label>
       <label>장점 <span class="hint">한 줄에 하나씩</span><textarea name="pros" rows="4">${esc((p.pros || []).join("\n"))}</textarea></label>
       <label class="chk"><input type="checkbox" name="regular" ${p.regular ? "checked" : ""}>${isC ? "정기 편집자 구함" : "정기 의뢰 가능"}</label>
+      <label class="chk"><input type="checkbox" name="vt" ${(isC ? p.vtuber : p.vtuberOk) ? "checked" : ""}>${isC ? "버튜버로 방송해요 (가상 캐릭터·Live2D 등)" : "버튜버 방송도 작업할 수 있어요"}</label>
       <fieldset>
         <legend>${isC ? "방송 영상" : "포트폴리오 영상"}</legend>
         <div id="pf-videos" style="width:100%">${(p.videos || []).map(row).join("")}</div>
@@ -356,6 +371,7 @@ function editProfile() {
     const data = {
       kind, name: f.name.value.trim(), photo, one: f.one.value.trim(), intro: f.intro.value.trim(),
       traits: split(f.traits.value, ","), pros: split(f.pros.value, "\n"), regular: f.regular.checked,
+      [isC ? "vtuber" : "vtuberOk"]: f.vt.checked,
       videos: [...box.querySelectorAll(".pf-row")].map(r => ({ title: r.querySelector("[name=vt]").value.trim(), url: r.querySelector("[name=vu]").value.trim() }))
         .filter(v => v.title || v.url)
     };
@@ -981,6 +997,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-cancel]")) return showProfile();
   const hp = e.target.closest("[data-home-plat]");
   if (hp) { setFilter.creators("전체", "", hp.dataset.homePlat); return go("creators"); }
+  if (e.target.closest("[data-home-vt]")) { setFilter.creators("전체", "", "", true); return go("creators"); }
   const hc = e.target.closest("[data-home-cat]");
   if (hc) { setFilter.creators(hc.dataset.homeCat); return go("creators"); }
   const mini = e.target.closest("[data-mini]");
@@ -1075,14 +1092,16 @@ function renderHome() {
   document.getElementById("hero-plats").innerHTML = PLATFORMS.slice(0, 4).map(platBadge).join("");
   document.getElementById("home-plats").innerHTML = PLATFORMS.slice(0, 4).map(p =>
     `<button data-home-plat="${p}" data-p="${p}"><b>${p}</b><small>스트리머 ${pcount(p)}명</small></button>`).join("");
-  document.getElementById("home-cats").innerHTML = Object.keys(CAT_DESC).map(c =>
+  const vtCount = creators.filter(x => x.vtuber).length;
+  document.getElementById("home-cats").innerHTML = `<button data-home-vt data-c="버튜버"><b>버튜버</b><small>Live2D·3D 캐릭터 방송${vtCount ? ` · ${vtCount}명` : ""}</small></button>` +
+    Object.keys(CAT_DESC).map(c =>
     `<button data-home-cat="${c}" data-c="${c}"><b>${c}</b><small>${CAT_DESC[c]}${count(c) ? ` · ${count(c)}명` : ""}</small></button>`).join("");
   // 실제 회원 먼저, 그다음 정기 작업 원하는 사람
   const pick = arr => [...arr].sort((a, b) => (a.sample - b.sample) || (b.regular - a.regular)).slice(0, 4);
   document.getElementById("home-creators").innerHTML = pick(creators).map(c => `
     <button class="mini" data-mini="creator" data-id="${esc(c.id)}">
       ${avHtml(c)}
-      <div><b>${esc(c.name)}</b><span>${platBadge(c.platform)} ${esc(c.cat)} · ${esc(c.game || "방송 미정")}</span>${c.need?.length ? tagHtml(c.need) : ""}</div>
+      <div><b>${esc(c.name)}</b><span>${platBadge(c.platform)}${c.vtuber ? ' <span class="vt">버튜버</span>' : ""} ${esc(c.cat)} · ${esc(c.game || "방송 미정")}</span>${c.need?.length ? tagHtml(c.need) : ""}</div>
     </button>`).join("");
   document.getElementById("home-editors").innerHTML = pick(editors).map(e => `
     <button class="mini" data-mini="editor" data-id="${esc(e.id)}">
@@ -1151,4 +1170,17 @@ function showBanner(text) { banner.textContent = text; banner.hidden = !text; }
     }
     if (!u && !profile.hidden && editing) showProfile();
   });
+})();
+
+// ===== 버전 검사: 세 파일이 모두 같은 버전인지 맨 아래에 표시 =====
+(() => {
+  const el = document.getElementById("ver"); if (!el) return;
+  const htmlV = document.querySelector('meta[name="cuton-version"]')?.content || "예전 파일";
+  const cssV = getComputedStyle(document.documentElement).getPropertyValue("--cuton-version").trim().replace(/^["']|["']$/g, "") || "예전 파일";
+  if (htmlV === APP_VERSION && cssV === APP_VERSION) {
+    el.className = "ver ok"; el.textContent = `버전 ${APP_VERSION} ✓`;
+  } else {
+    el.className = "ver bad";
+    el.textContent = `파일 버전이 서로 달라요 · HTML ${htmlV} / CSS ${cssV} / JS ${APP_VERSION}`;
+  }
 })();

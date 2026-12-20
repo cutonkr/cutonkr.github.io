@@ -1,5 +1,5 @@
 // 버전: index.html, style.css, script.js 세 파일을 바꿀 때마다 같은 숫자로 올려요.
-const APP_VERSION = "2026.12.20-3";
+const APP_VERSION = "2026.12.20-4";
 // ===== 이메일 알림 (EmailJS) =====
 // EmailJS에서 받은 값 세 개를 넣으면, 문의·신고가 들어올 때 cutonkr@gmail.com으로 메일이 와요.
 // 비어 있으면 메일은 보내지 않고 사이트는 그대로 동작해요.
@@ -184,7 +184,7 @@ const editorCard = e => `
   <article class="ed" data-open="editor" data-id="${esc(e.id)}">
     ${avHtml(e)}
     <div class="body">
-      <h3><button class="name" data-open-btn>${esc(e.name)} · ${esc(e.type)}</button>${marks("editor", e)}${e.regular ? ' <span class="badge">정기 의뢰 가능</span>' : ""}</h3>
+      <h3><button class="name" data-open-btn>${esc(e.name)}</button><span class="role">${esc(e.type)}</span>${marks("editor", e)}${e.regular ? ' <span class="badge">정기 의뢰 가능</span>' : ""}</h3>
       <p>${esc(e.one || e.note || "")}</p>
       ${tagHtml(e.cats)}
       <p><b>${(e.price || 0).toLocaleString()}원</b>부터</p>
@@ -264,7 +264,7 @@ function showProfile() {
     <div class="pf-head">
       ${avHtml(p)}
       <div>
-        <h2>${isC ? platBadge(p.platform) : ""}${esc(p.name)}${marks(kind, p)}${p.regular ? ` <span class="badge">${isC ? "정기 편집자 구함" : "정기 의뢰 가능"}</span>` : ""}</h2>
+        <h2>${isC ? platBadge(p.platform) : ""}${esc(p.name)}${isC ? "" : `<span class="role">${esc(p.type)}</span>`}${marks(kind, p)}${p.regular ? ` <span class="badge">${isC ? "정기 편집자 구함" : "정기 의뢰 가능"}</span>` : ""}</h2>
         <p class="one">${esc(p.one || "")}</p>
         <div class="pf-actions">
           ${isC && chanUrl(p) ? `<a class="ghost" href="${esc(chanUrl(p))}" target="_blank" rel="noopener">${esc(p.platform)} 채널 보기</a>` : ""}
@@ -454,6 +454,8 @@ async function deleteAccount() {
 const views = document.querySelectorAll(".view");
 const go = id => {
   views.forEach(v => (v.hidden = v.id !== id)); window.scrollTo(0, 0);
+  const menuOf = { profile: cur?.from, request: "request" };
+  document.querySelectorAll(".top-menu [data-go]").forEach(b => b.toggleAttribute("aria-current", b.dataset.go === (menuOf[id] || id)));
   if (id !== "profile") history.replaceState(null, "", id === "reqs" ? "#reqs" : location.pathname + location.search);
   if (id === "inbox") { box = "in"; renderInbox(); setTimeout(markRead, 800); }
   if (id === "admin") renderAdmin();
@@ -1136,7 +1138,7 @@ function renderHome() {
   document.getElementById("home-editors").innerHTML = pick(editors).map(e => `
     <button class="mini" data-mini="editor" data-id="${esc(e.id)}">
       ${avHtml(e)}
-      <div><b>${esc(e.name)} · ${esc(e.type)}</b><span>${esc(e.one || e.note || "")}</span><span>${(e.price || 0).toLocaleString()}원부터</span></div>
+      <div><b>${esc(e.name)} <span class="role">${esc(e.type)}</span></b><span>${esc(e.one || e.note || "")}</span><span>${(e.price || 0).toLocaleString()}원부터</span></div>
     </button>`).join("");
 }
 document.getElementById("home-search").addEventListener("submit", e => {
